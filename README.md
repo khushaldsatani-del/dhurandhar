@@ -16,6 +16,10 @@ npm install
 npm run dev      # play in the browser at http://localhost:5173
 npm run build    # type-check + production build
 ```
+**Controls:** WASD/arrows move · E interact · TAB phone · Space/Enter advance dialogue · on the bike: W throttle, S brake, A/D steer, Space handbrake.
+
+**Dev shortcuts:** `http://localhost:5173/?scene=M01Ride` jumps straight to any scene (keys: `M01Opening`, `M01Apartment`, `M01Ride`, `M01Office`, `M01Night`).
+**Automated playtest:** with `npm run dev` running, `node tools/playtest-m01.cjs` plays all of Mission 01 and saves screenshots to `tools/.shots/`.
 
 ## Folder map
 ```
@@ -33,6 +37,7 @@ dhurandhar/
 │   ├── systems/                # reusable gameplay: dialogue, cutscene, drive, chase, phone…
 │   ├── scenes/                 # Phaser scenes (boot, title, menus, world)
 │   ├── missions/v1/mNN-…/      # one folder per mission: steps, triggers, map hookups
+│   ├── maps/                   # code-built placeholder maps (Delhi flat, streets, office)
 │   ├── ui/                     # HUD, phone UI, dialogue box, menus
 │   └── data/                   # characters, dialogue (by version), items
 ├── public/assets/              # sprites, tilesets, maps, ui, cutscenes, fonts, audio/*

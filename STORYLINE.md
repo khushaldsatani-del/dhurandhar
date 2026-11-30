@@ -24,7 +24,7 @@
 ## 2. The world
 
 ### India (home)
-- **Arjun's home city:** a busy Indian metro with sunrise chai stalls, newspaper cyclists, auto-rickshaws, a railway line and markets. *Name: TBD (see Open Questions).*
+- **Arjun's home city:** **New Delhi** (real). Sunrise chai stalls, newspaper cyclists, auto-rickshaws, a railway line, markets. Arjun and Anita live in a modest flat in a residential colony.
 - **The agency:** a fictional, unnamed-in-public Indian intelligence unit. Its headquarters is hidden under an ordinary office building and reached by an elevator to a restricted underground floor. *Agency name: TBD.*
 - **The academy:** a remote fictional training facility.
 
@@ -41,7 +41,8 @@
 - **Personality:** intelligent, confident, observant, funny, sometimes impulsive.
 - **Strengths:** quick thinking, communication, observation, adaptability, courage.
 - **Weaknesses:** overconfidence, gets emotionally attached to people, takes unnecessary risks.
-- **Secret:** a personal reason for wanting to serve, revealed gradually. *(TBD: decide it now and seed it from V1.)*
+- **Day job (before recruitment):** insurance claims investigator at a private firm in Delhi. He spots lies and small details for a living. This is what the agency was "observing".
+- **Secret:** his father, **Ravi Rathore**, left for a "posting" when Arjun was 9 and never came back. The family was told almost nothing, and Arjun has never stopped wondering. *Seeded in M01 (family photo: his father always half-turned from the camera). Planned reveal (when TBD): Ravi was an intelligence officer lost across the border, and Vikram knew him.*
 - **Cover identity:** created in V1 M04. *Cover name and background: TBD.*
 - **Arc in V1:** ordinary civilian becomes an undercover officer in a foreign city whose identity is already compromised.
 
@@ -78,6 +79,8 @@
 - Fictional character only (see RULES §6). Shown briefly receiving an intelligence update in V1 M04.
 
 ### Minor characters (V1)
+- R.K. Bhalla, Arjun's boss at Suraksha Insurance Co. (never seen; keeps a diary of latecomers) (M01)
+- Pinky Didi, Arjun's cousin, whose wedding is on the 14th (M01, phone)
 - The envelope man at the tea stall (M01)
 - The underground escort (M02)
 - Senior officials in the briefing (M04)
@@ -117,6 +120,7 @@
 | Did Vikram know? | M07 | He goes silent, call drops | TBD |
 | The silhouetted man watching Arjun | M07 | File: SUBJECT ARJUN RATHORE, UNDER OBSERVATION | TBD |
 | Sameer's true role | M07 | Kept deliberately ordinary | TBD |
+| Was Kabir already in the program? *(PROPOSED, needs approval)* | M01 | Kabir's phone call takes him away right before the stranger appears; he watches the road "a little too long" | M03 (he's "already there" at the academy) |
 
 ---
 
@@ -124,6 +128,9 @@
 
 | Flag ID | Mission | Choice | Pays off in |
 |---|---|---|---|
+| `v1_m01_dinner` | M01 | "I'll try" / "Don't wait" | M02 ending, Maa's dinner line |
+| `v1_m01_claim_first_try` | M01 | Solved claim #4471 on the first try | M02, Vikram mentions it |
+| `v1_m01_photos_seen` | M01 | Looked at the family photos | M04, extra line about his father |
 | `v1_m05_mother_goodbye` | M05 | How Arjun says goodbye to Anita | Calls home in V2+ |
 | `v1_m07_market_choice` | M07 | Help / stay out / investigate the dropped bag | NPC reactions in V2 |
 | `v1_m03_training_scores` | M03 | Physical, observation, language, driving, combat results | Meera's dialogue, starting skills |
@@ -148,12 +155,12 @@ Arjun Rathore lives an ordinary life until an envelope at a tea stall leads him 
 
 ## 8. Open questions (decide before writing the related screenplay)
 
-1. Fictional name of the foreign city.
-2. Arjun's home city: real Indian city or fictional?
+1. Fictional name of the foreign city. *("Zarqand" rejected: too close to the real cities Zarqan and Zafarqand in Iran.)*
+2. ~~Arjun's home city~~ **Decided: New Delhi.**
 3. Name of the fictional Indian intelligence agency.
 4. Arjun's cover name, profession and backstory (needed for M04).
-5. Arjun's personal secret / reason to serve.
-6. What Arjun's day job is in M01 (the "office").
+5. ~~Arjun's personal secret~~ **Decided: missing father Ravi.** Still open: when and how it's revealed.
+6. ~~Arjun's day job~~ **Decided: insurance claims investigator.**
 7. Kabir's gift object (M04).
 8. What vehicle Arjun has in the city for the M07 chase. *Suggestion: a used motorcycle whose keys are among the items waiting in the apartment in M06.*
 9. Is the silhouetted man Raza, or someone above or beside him?

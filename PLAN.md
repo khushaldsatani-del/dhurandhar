@@ -12,10 +12,10 @@
 | Phase | What | Output | Status |
 |---|---|---|---|
 | 0 | Project setup | This folder, tech installed, rules, storyline, plan | ✅ |
-| 1 | Story lock for V1 | Answer the Open Questions in `STORYLINE.md` | ⬜ |
-| 2 | V1 screenplays | `docs/screenplays/v1/m01…m07.md` with full dialogue | ⬜ |
-| 3 | Core systems | Dialogue, cutscene, explore/interact, phone, save/flags, HUD | ⬜ |
-| 4 | Vertical slice | **M01 fully playable** with art, music and ride | ⬜ |
+| 1 | Story lock for V1 | Answer the Open Questions in `STORYLINE.md` | 🔨 (M01 items done) |
+| 2 | V1 screenplays | `docs/screenplays/v1/m01…m07.md` with full dialogue | 🔨 M01 done |
+| 3 | Core systems | Dialogue, cutscene, explore/interact, phone, save/flags, HUD | ✅ |
+| 4 | Vertical slice | **M01 fully playable** with art, music and ride | 🔨 playable with placeholder art; needs real art + music |
 | 5 | V1 systems | Drive, training, observe puzzles, combat sim, chase | ⬜ |
 | 6 | V1 production | M02–M07 playable | ⬜ |
 | 7 | V1 polish and release | Menus, saves, chapter select, audio pass, playtest | ⬜ |
@@ -27,14 +27,14 @@
 
 | System | Folder | First needed in | Status |
 |---|---|---|---|
-| Explore / interact | `src/systems/` | M01 | ⬜ |
-| Dialogue and choices | `src/systems/` | M01 | ⬜ |
-| Cutscene player | `src/systems/` | M01 | ⬜ |
-| Phone (messages and calls) | `src/systems/` | M01 | ⬜ |
-| Lifestyle (eat, sleep, clothes, shops) | `src/systems/` | M01 | ⬜ |
-| Driving (bike and car) | `src/systems/` | M01 | ⬜ |
-| Save, flags and decisions | `src/core/` | M01 | ⬜ |
-| Observation / memory puzzles | `src/systems/` | M02 | ⬜ |
+| Explore / interact | `src/systems/` | M01 | ✅ |
+| Dialogue and choices | `src/systems/` | M01 | ✅ |
+| Cutscene player | `src/systems/` | M01 | ✅ |
+| Phone (messages and calls) | `src/systems/` | M01 | ✅ |
+| Lifestyle (eat, sleep, clothes, shops) | `src/systems/` | M01 | 🔨 basic (clothes, breakfast) |
+| Driving (bike and car) | `src/systems/` | M01 | ✅ bike · car later |
+| Save, flags and decisions | `src/core/` | M01 | ✅ |
+| Observation / memory puzzles | `src/systems/` | M02 | 🔨 first version (claim #4471 in M01) |
 | Training challenges (timed, stamina) | `src/systems/` | M03 | ⬜ |
 | Combat (fictional sim) | `src/systems/` | M03 | ⬜ |
 | Chase (pursuit AI) | `src/systems/` | M07 | ⬜ |
@@ -58,14 +58,15 @@
 ## 4. VERSION 1 — THE BEGINNING · scene index
 Full detail: [`docs/versions/v1/VERSION-1-PLAN.md`](docs/versions/v1/VERSION-1-PLAN.md)
 
-### M01 — The Ordinary Life · 2/10 · 20–25 min · 📝
+### M01 — The Ordinary Life · 2/10 · 20–25 min · ✅ playable (placeholder art)
+Screenplay: [`docs/screenplays/v1/m01-the-ordinary-life.md`](docs/screenplays/v1/m01-the-ordinary-life.md) · Code: `src/missions/v1/m01-ordinary-life/`
 | Scene | Name | Systems |
 |---|---|---|
 | 1.1 | Opening cinematic: sunrise city, V.O., the alarm, "Office nahi jaana kya?" | Cutscene |
 | 1.2 | First control: explore the apartment (phone, wardrobe, TV, photos, balcony) | Explore, Lifestyle |
 | 1.3 | Breakfast with Anita, TV news, first bike ride, Kabir's "10 minutes away" call | Dialogue, Drive |
-| 1.4 | Ordinary workday with Kabir | Explore, Dialogue |
-| 1.5 | Tea-stall man: envelope "Tomorrow. 10:00 AM. Come alone." | Cutscene |
+| 1.4 | Office: Kabir, then claim #4471 (spot the lie) | Explore, Dialogue, Observe |
+| 1.5 | Evening chai; Kabir steps away; the stranger's envelope | Cutscene |
 | 1.6 | Night call: "Your life may change." | Phone, Cutscene |
 
 ### M02 — The Selection · 5/10 · 30–35 min · 📝
@@ -151,6 +152,8 @@ Full detail: [`docs/versions/v1/VERSION-1-PLAN.md`](docs/versions/v1/VERSION-1-P
 ---
 
 ## 8. Immediate next steps
-1. Answer the 11 **Open Questions** in `STORYLINE.md` §8 (cover name, city name, Arjun's secret, and so on).
-2. Write `docs/screenplays/v1/m01-the-ordinary-life.md` (full dialogue).
-3. Build the core systems needed by M01 and make M01 playable (vertical slice).
+1. **You:** play M01 (`npm run dev`) and give feedback on feel, pacing and jokes.
+2. **You:** approve or reject the proposed Kabir twist (STORYLINE §5) and pick the foreign city's name.
+3. Write the M02 screenplay (`docs/screenplays/v1/m02-the-selection.md`).
+4. Build M02: underground HQ, the five assessments (observation and memory system), the Meera scene.
+5. Art direction pass: choose a style and replace placeholder sprites (same texture keys).
