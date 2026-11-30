@@ -34,7 +34,7 @@
 | Lifestyle (eat, sleep, clothes, shops) | `src/systems/` | M01 | 🔨 basic (clothes, breakfast) |
 | Driving (bike and car) | `src/systems/` | M01 | ✅ bike · car later |
 | Save, flags and decisions | `src/core/` | M01 | ✅ |
-| Hindi voice + subtitles (OFF/हिन्दी/English) | `src/core/Voice.ts` | M01 | ✅ browser voice · recorded voices later |
+| Hindi voice (audio files) + English subtitles | `src/core/Voice.ts`, `tools/voice/` | M01 | ✅ prototype voices (non-commercial) · production voices later |
 | Observation / memory puzzles | `src/systems/` | M02 | 🔨 first version (claim #4471 in M01) |
 | Training challenges (timed, stamina) | `src/systems/` | M03 | ⬜ |
 | Combat (fictional sim) | `src/systems/` | M03 | ⬜ |

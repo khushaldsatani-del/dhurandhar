@@ -28,8 +28,7 @@ export class TitleScene extends Phaser.Scene {
 
     const audio = this.add.text(cx, GAME_HEIGHT - 66, '', { fontFamily: FONT.mono, fontSize: '14px', color: '#8d8a82', align: 'center' }).setOrigin(0.5);
     const renderAudio = (): void => {
-      const voices = Voice.available ? Voice.voiceNames().slice(0, 2).join(', ') : 'no Hindi voice in this browser (try Edge or Chrome)';
-      audio.setText(`V  Hindi voice: ${Settings.voice ? 'ON' : 'OFF'}    T  Subtitles: ${Settings.subtitleLabel()}\n${voices}`);
+      audio.setText(`V  Hindi voice: ${Settings.voice ? 'ON' : 'OFF'}    T  English subtitles: ${Settings.subtitleLabel()}\n${Voice.clipCount} recorded Hindi lines`);
     };
     renderAudio();
     this.time.delayedCall(800, renderAudio); // voices load asynchronously

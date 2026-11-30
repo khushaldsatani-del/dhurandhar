@@ -4,4 +4,4 @@ Every art, audio, font or other asset added to `public/assets/` must be listed h
 
 | File | Type | Author / Source | Licence | Notes |
 |---|---|---|---|---|
-| _none yet_ | | | | |
+| `public/assets/audio/voice/hi/*.mp3` | Voice (generated) | Piper TTS, models `hi_IN-pratham-medium`, `hi_IN-priyamvada-medium` (data CC BY-NC-SA 4.0, AI4Bharat corpus) and `hi_IN-rohan-medium` (IIT Madras IndicTTS licence), from rhasspy/piper-voices | **Non-commercial** | Prototype only: replace before any commercial release |

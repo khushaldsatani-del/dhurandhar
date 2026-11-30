@@ -15,6 +15,8 @@ export const SPEAKERS = {
   caller: { name: 'Unknown Number', color: '#d55050' },
   tv: { name: 'TV Anchor', color: '#7fb3e0' },
   chaiwala: { name: 'Chaiwala', color: '#c7a27a' },
+  passerby: { name: 'Passer-by', color: '#b0b0b0' },
+  passerbyF: { name: 'Passer-by', color: '#d0b0c0' },
   vo: { name: '', color: '#ffffff', italic: true },
   note: { name: '', color: '#ffffff', italic: true },
 } satisfies Record<string, Speaker>;

@@ -116,10 +116,10 @@ export const M01 = {
   ] satisfies Line[],
 
   pedestrianYells: [
-    L('chaiwala', 'Arre bhai, dekh ke!', 'अरे भाई, देख के!'),
-    L('stranger', 'Oye hero, slow!', 'ओए हीरो, धीरे!'),
-    L('chaiwala', 'Helmet pehna hai, dimaag nahi?', 'हेलमेट पहना है, दिमाग़ नहीं?'),
-    L('anita', 'Bhaiya, footpath hai ye!', 'भैया, ये फ़ुटपाथ है!'),
+    L('passerby', 'Arre bhai, dekh ke!', 'अरे भाई, देख के!'),
+    L('passerby', 'Oye hero, slow!', 'ओए हीरो, धीरे!'),
+    L('passerby', 'Helmet pehna hai, dimaag nahi?', 'हेलमेट पहना है, दिमाग़ नहीं?'),
+    L('passerbyF', 'Bhaiya, footpath hai ye!', 'भैया, ये फ़ुटपाथ है!'),
   ] satisfies Line[],
 
   kabirOffice: [

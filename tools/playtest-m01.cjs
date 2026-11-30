@@ -29,6 +29,8 @@ const BASE = process.argv[2] || 'http://localhost:5173/';
     });
   }
   const errs = [];
+  const clips = { ok: 0, missing: 0 };
+  p.on('response', (r) => { if (r.url().includes('/voice/hi/')) r.status() < 400 ? clips.ok++ : clips.missing++; });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ' ' + m.text()); });
   const sleep = ms => p.waitForTimeout(ms);
@@ -89,6 +91,7 @@ const BASE = process.argv[2] || 'http://localhost:5173/';
   await waitScene('MissionComplete'); await sleep(4000); await shot('18-complete');
   const flags = await p.evaluate(() => localStorage.getItem('op-dhurandhar-save-v1'));
   console.log('save:', flags);
+  console.log('voice clips loaded:', clips.ok, 'missing:', clips.missing);
   if (process.env.MOCK_TTS) {
     const spoken = await p.evaluate(() => window.__spoken);
     console.log('lines spoken:', spoken.length);

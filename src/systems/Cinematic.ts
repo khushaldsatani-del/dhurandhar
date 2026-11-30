@@ -41,7 +41,7 @@ export class Cinematic {
     text: string,
     opts: { hold?: number; italic?: boolean; size?: number; color?: string; y?: number; hi?: string; who?: SpeakerId } = {},
   ): Promise<void> {
-    const line = { text, hi: opts.hi };
+    const line = { text, hi: opts.hi, who: opts.who ?? ('vo' as SpeakerId) };
     const speak = willSpeak(line);
     const shown = displayText(line, speak);
     const t = this.scene.add

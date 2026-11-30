@@ -97,8 +97,9 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 - Assets go under `public/assets/<type>/`. File names are lowercase-kebab, e.g. `v1-m01-apartment-tileset.png`.
 
 ## 9b. Voice & language
-- The game is **voiced in Hindi**. Every dialogue line has English `text` and Hindi `hi`. See `docs/VOICE.md`.
-- Subtitles are optional (OFF / Hindi / English). Choices are always shown.
+- The game is **voiced in Hindi with English subtitles** (subtitles can be turned off). Every dialogue line has English `text` and Hindi `hi`. See `docs/VOICE.md`.
+- Every spoken line ships as an audio file. Regenerate voice after any dialogue change.
+- Prototype voices are non-commercial. Replace them before release.
 - Never ship a line without a Hindi version.
 
 ## 10. Workflow

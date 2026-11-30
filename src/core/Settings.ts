@@ -1,21 +1,25 @@
 /**
  * Player settings, persisted per browser.
- * voice: speak dialogue aloud in Hindi.  subtitles: 'off' | 'hi' (Hindi text) | 'en' (English text).
+ * voice: speak dialogue aloud in Hindi.  subtitles: English subtitles on/off.
  */
-export type SubtitleMode = 'off' | 'hi' | 'en';
+export type SubtitleMode = 'off' | 'en';
 
 interface SettingsData {
   voice: boolean;
   subtitles: SubtitleMode;
 }
 
-const KEY = 'op-dhurandhar-settings-v1';
-const DEFAULTS: SettingsData = { voice: true, subtitles: 'off' };
+const KEY = 'op-dhurandhar-settings-v2';
+const DEFAULTS: SettingsData = { voice: true, subtitles: 'en' };
 
 function load(): SettingsData {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<SettingsData>) };
+    if (raw) {
+      const d = { ...DEFAULTS, ...(JSON.parse(raw) as Partial<SettingsData>) };
+      if (d.subtitles !== 'off' && d.subtitles !== 'en') d.subtitles = 'en';
+      return d;
+    }
   } catch {
     /* storage unavailable */
   }
@@ -32,8 +36,6 @@ function persist(): void {
   }
 }
 
-const SUB_LABEL: Record<SubtitleMode, string> = { off: 'OFF', hi: 'हिन्दी', en: 'English' };
-
 export const Settings = {
   get voice(): boolean {
     return data.voice;
@@ -47,12 +49,11 @@ export const Settings = {
     return data.voice;
   },
   cycleSubtitles(): SubtitleMode {
-    const order: SubtitleMode[] = ['off', 'hi', 'en'];
-    data.subtitles = order[(order.indexOf(data.subtitles) + 1) % order.length];
+    data.subtitles = data.subtitles === 'en' ? 'off' : 'en';
     persist();
     return data.subtitles;
   },
   subtitleLabel(mode: SubtitleMode = data.subtitles): string {
-    return SUB_LABEL[mode];
+    return mode === 'en' ? 'ON' : 'OFF';
   },
 };

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SPEAKERS, type Speaker } from '@/data/characters';
+import { SPEAKERS, type Speaker, type SpeakerId } from '@/data/characters';
 import { GameState } from '@/core/GameState';
 import { Settings } from '@/core/Settings';
 import { Voice, type Speech } from '@/core/Voice';
@@ -14,13 +14,11 @@ const BOX_H = 150;
 const CHARS_PER_SEC = 45;
 const SPEAKING = '🔊  · · ·';
 
-/** Text the player sees for a line, given the subtitle setting. '' = nothing (voice only). */
+/** Text the player sees for a line: English subtitles, or '' when subtitles are off and the line is spoken. */
 export function displayText(line: { text: string; hi?: string }, speaking: boolean): string {
-  const mode = Settings.subtitles;
-  if (mode === 'en') return line.text;
-  if (mode === 'hi') return line.hi ?? line.text;
+  if (Settings.subtitles === 'en') return line.text;
   // Subtitles off: only hide text when the line is actually being spoken.
-  return speaking ? '' : (line.hi ?? line.text);
+  return speaking ? '' : line.text;
 }
 
 function graphemes(text: string): string[] {
@@ -31,8 +29,9 @@ function graphemes(text: string): string[] {
   }
 }
 
-export function willSpeak(line: { hi?: string }): boolean {
-  return Settings.voice && Voice.available && !!line.hi && line.hi.replace(/[.…\s]/g, '').length > 0;
+export function willSpeak(line: { hi?: string; who?: SpeakerId }): boolean {
+  if (!Settings.voice || !line.hi || line.hi.replace(/[.…\s]/g, '').length === 0) return false;
+  return Voice.hasClip(line.hi, line.who ?? 'arjun') || Voice.available;
 }
 
 /**
@@ -100,7 +99,7 @@ export class DialogueBox {
         if (step.prompt) await this.showLine(step.prompt);
         const picked = await this.choose(step.choices);
         if (picked.flag) GameState.setFlag(picked.flag[0], picked.flag[1]);
-        if (willSpeak(picked)) await this.showLine({ who: 'arjun', text: picked.text, hi: picked.hi });
+        if (willSpeak({ ...picked, who: 'arjun' })) await this.showLine({ who: 'arjun', text: picked.text, hi: picked.hi });
         for (const line of picked.reply ?? []) await this.showLine(line);
       } else {
         await this.showLine(step);
@@ -230,7 +229,7 @@ export class DialogueBox {
     this.nameBg.setVisible(false);
     this.nameText.setVisible(false);
     let selected = 0;
-    const label = (c: T): string => (Settings.subtitles === 'en' ? c.text : (c.hi ?? c.text));
+    const label = (c: T): string => c.text;
 
     this.choiceTexts = choices.map((_c, idx) => {
       const t = this.scene.add
