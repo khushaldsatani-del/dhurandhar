@@ -36,7 +36,7 @@ export class M01Opening extends Phaser.Scene {
     await cine.soundCues(M01.opening.cues, 1000);
     for (const line of M01.opening.vo) {
       if (this.skipped) return;
-      await cine.caption(line, { hold: 1600 });
+      await cine.caption(line.text, { hold: 1600, hi: line.hi, who: line.who });
     }
     if (this.skipped) return;
     await cine.toBlack(0, 2000);

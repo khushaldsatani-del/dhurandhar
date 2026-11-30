@@ -4,6 +4,8 @@ import { BikeController } from '@/systems/BikeController';
 import { Traffic } from '@/systems/Traffic';
 import { buildDelhiStreets, LANES, POINTS, STREETS_H, STREETS_W, type Sidewalk } from '@/maps/delhiStreets';
 import { Sfx } from '@/core/Sfx';
+import { Voice } from '@/core/Voice';
+import { displayText, willSpeak } from '@/ui/DialogueBox';
 import { COLOR, DEPTH, FONT, GAME_HEIGHT, GAME_WIDTH } from '@/core/constants';
 import { M01 } from '@/data/dialogue/v1/m01';
 
@@ -118,7 +120,11 @@ export class M01Ride extends WorldScene {
       Sfx.bump();
       this.tweens.add({ targets: ped, scale: 1.4, duration: 120, yoyo: true });
       const lines = M01.pedestrianYells;
-      this.hud.toast(`"${lines[Math.floor(Math.random() * lines.length)]}"`, 1400);
+      const yell = lines[Math.floor(Math.random() * lines.length)];
+      const speak = willSpeak(yell) && !this.called; // don't talk over Kabir's call
+      if (speak) Voice.speak(yell.hi!, yell.who);
+      const shown = displayText(yell, speak);
+      if (shown) this.hud.toast(`"${shown}"`, 1400);
     });
   }
 

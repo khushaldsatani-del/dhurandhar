@@ -3,6 +3,7 @@
 > Source of truth for in-game dialogue: `src/data/dialogue/v1/m01.ts`. Keep the two in sync.
 > Plan: `docs/versions/v1/VERSION-1-PLAN.md` · Canon: `STORYLINE.md`
 > **Status:** 🎬 first draft, built into the game (placeholder art)
+> **Hindi:** every line's spoken Hindi version is in `src/data/dialogue/v1/m01.ts` (the `hi` field).
 
 **Length:** 20–25 min · **Difficulty:** 2/10 · **Teaches:** walking, interacting, phone, dialogue choices, bike riding, observation
 **Characters:** Arjun Rathore, Anita Rathore (Maa), Kabir Malhotra, the Stranger, the Unknown Caller

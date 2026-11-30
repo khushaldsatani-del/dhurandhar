@@ -50,7 +50,7 @@ export class M01Night extends WorldScene {
       x: p.frontDoor.x,
       y: p.frontDoor.y,
       label: 'Front door',
-      onInteract: () => this.say([{ who: 'arjunThought', text: "It's late. Maa's asleep. Bed." }]),
+      onInteract: () => this.say(M01.objects.doorNight),
     });
 
     void this.intro();

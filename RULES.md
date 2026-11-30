@@ -96,6 +96,11 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 - `npm run build` must pass before any commit.
 - Assets go under `public/assets/<type>/`. File names are lowercase-kebab, e.g. `v1-m01-apartment-tileset.png`.
 
+## 9b. Voice & language
+- The game is **voiced in Hindi**. Every dialogue line has English `text` and Hindi `hi`. See `docs/VOICE.md`.
+- Subtitles are optional (OFF / Hindi / English). Choices are always shown.
+- Never ship a line without a Hindi version.
+
 ## 10. Workflow
 
 1. Story first: STORYLINE, then the version plan, then the screenplay for one mission.

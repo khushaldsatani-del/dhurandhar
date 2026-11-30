@@ -13,6 +13,21 @@ const BASE = process.argv[2] || 'http://localhost:5173/';
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  // MOCK_TTS=1 simulates a browser with a Hindi voice (headless Chromium has none).
+  if (process.env.MOCK_TTS) {
+    await p.addInitScript(() => {
+      window.__spoken = [];
+      window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+      const voices = [{ name: 'Google हिन्दी', lang: 'hi-IN' }, { name: 'Microsoft Madhur Online (Natural)', lang: 'hi-IN' }];
+      const synth = {
+        getVoices: () => voices,
+        addEventListener: () => {},
+        cancel: () => {},
+        speak: (u) => { window.__spoken.push([u.voice && u.voice.name, u.pitch, u.text]); setTimeout(() => u.onend && u.onend(), 250 + u.text.length * 15); },
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    });
+  }
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ' ' + m.text()); });
@@ -74,6 +89,11 @@ const BASE = process.argv[2] || 'http://localhost:5173/';
   await waitScene('MissionComplete'); await sleep(4000); await shot('18-complete');
   const flags = await p.evaluate(() => localStorage.getItem('op-dhurandhar-save-v1'));
   console.log('save:', flags);
+  if (process.env.MOCK_TTS) {
+    const spoken = await p.evaluate(() => window.__spoken);
+    console.log('lines spoken:', spoken.length);
+    console.log(spoken.slice(0, 8).map((x) => x.join(' | ')).join('\n'));
+  }
   console.log('errors:', JSON.stringify(errs, null, 1));
   await b.close();
 })();

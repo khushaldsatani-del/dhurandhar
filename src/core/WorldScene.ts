@@ -5,6 +5,8 @@ import { PhoneUI, type PhoneThread } from '@/ui/PhoneUI';
 import { Cinematic } from '@/systems/Cinematic';
 import { InteractionSystem } from '@/systems/InteractionSystem';
 import { GameState } from '@/core/GameState';
+import { Settings } from '@/core/Settings';
+import { Voice } from '@/core/Voice';
 import type { Dialogue } from '@/systems/dialogue/types';
 
 /**
@@ -40,6 +42,9 @@ export abstract class WorldScene extends Phaser.Scene {
       if (!this.phoneEnabled || !this.canAct() || this.phoneThreads.length === 0) return;
       void this.lock(() => this.phone.browse(this.phoneThreads));
     });
+    kb.on('keydown-V', () => this.hud.toast(`Hindi voice: ${Settings.toggleVoice() ? 'ON' : 'OFF'}`, 1200));
+    kb.on('keydown-T', () => this.hud.toast(`Subtitles: ${Settings.subtitleLabel(Settings.cycleSubtitles())}`, 1200));
+    this.events.once('shutdown', () => Voice.stop());
     if (opts.checkpoint !== false) GameState.setCheckpoint(this.scene.key);
   }
 

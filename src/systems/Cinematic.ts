@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { wait, tweenAsync } from '@/core/async';
 import { COLOR, DEPTH, FONT, GAME_HEIGHT, GAME_WIDTH } from '@/core/constants';
+import { Voice } from '@/core/Voice';
+import { displayText, willSpeak } from '@/ui/DialogueBox';
+import type { SpeakerId } from '@/data/characters';
 
 /** Letterbox bars, black screens, captions and title cards for story moments. */
 export class Cinematic {
@@ -30,10 +33,19 @@ export class Cinematic {
     this.black.setAlpha(alpha);
   }
 
-  /** Centered caption on top of everything (use over black for V.O. and sound cues). */
-  async caption(text: string, opts: { hold?: number; italic?: boolean; size?: number; color?: string; y?: number } = {}): Promise<void> {
+  /**
+   * Centered caption on top of everything (V.O. over black, etc.).
+   * With `hi`, the line is spoken in Hindi and the caption follows the subtitle setting.
+   */
+  async caption(
+    text: string,
+    opts: { hold?: number; italic?: boolean; size?: number; color?: string; y?: number; hi?: string; who?: SpeakerId } = {},
+  ): Promise<void> {
+    const line = { text, hi: opts.hi };
+    const speak = willSpeak(line);
+    const shown = displayText(line, speak);
     const t = this.scene.add
-      .text(GAME_WIDTH / 2, opts.y ?? GAME_HEIGHT / 2, text, {
+      .text(GAME_WIDTH / 2, opts.y ?? GAME_HEIGHT / 2, shown, {
         fontFamily: opts.italic === false ? FONT.sans : FONT.serif,
         fontSize: `${opts.size ?? 30}px`,
         fontStyle: opts.italic === false ? 'normal' : 'italic',
@@ -46,7 +58,12 @@ export class Cinematic {
       .setDepth(DEPTH.cinematic + 1)
       .setAlpha(0);
     await tweenAsync(this.scene, { targets: t, alpha: 1, duration: 600 });
-    await wait(this.scene, opts.hold ?? 1800);
+    if (speak) {
+      await Voice.speak(opts.hi!, opts.who ?? 'vo').done;
+      await wait(this.scene, 500);
+    } else {
+      await wait(this.scene, opts.hold ?? 1800);
+    }
     await tweenAsync(this.scene, { targets: t, alpha: 0, duration: 600 });
     t.destroy();
   }
