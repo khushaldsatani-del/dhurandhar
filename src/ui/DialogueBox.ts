@@ -5,7 +5,7 @@ import { Settings } from '@/core/Settings';
 import { Voice, type Speech } from '@/core/Voice';
 import { Sfx } from '@/core/Sfx';
 import { COLOR, DEPTH, FONT, GAME_WIDTH } from '@/core/constants';
-import { isChoice, type Dialogue, type Line } from '@/systems/dialogue/types';
+import { isChoice, resolveLine, type AdultVariant, type Dialogue, type Line } from '@/systems/dialogue/types';
 
 const BOX_X = 40;
 const BOX_Y = 548;
@@ -45,6 +45,8 @@ export class DialogueBox {
   private readonly body: Phaser.GameObjects.Text;
   private readonly hint: Phaser.GameObjects.Text;
   private readonly subtitle: Phaser.GameObjects.Text;
+  private readonly portrait: Phaser.GameObjects.Image;
+  private readonly portraitFrame: Phaser.GameObjects.Rectangle;
   private choiceTexts: Phaser.GameObjects.Text[] = [];
   private typing?: Phaser.Time.TimerEvent;
   private finishTyping?: () => void;
@@ -82,7 +84,11 @@ export class DialogueBox {
       .setDepth(DEPTH.dialogue)
       .setVisible(false);
 
-    this.root = scene.add.container(0, 0, [bg, this.nameBg, this.nameText, this.body, this.hint]);
+    // Portrait sits on the left, overlapping the top edge of the box.
+    this.portraitFrame = scene.add.rectangle(BOX_X + 14, BOX_Y - 34, 132, 132, 0x000000).setOrigin(0).setStrokeStyle(3, COLOR.goldHex);
+    this.portrait = scene.add.image(BOX_X + 16, BOX_Y - 32, '__DEFAULT').setOrigin(0).setDisplaySize(128, 128);
+
+    this.root = scene.add.container(0, 0, [bg, this.nameBg, this.nameText, this.body, this.hint, this.portraitFrame, this.portrait]);
     this.root.setScrollFactor(0).setDepth(DEPTH.dialogue).setVisible(false);
     scene.events.once('shutdown', () => this.speech?.cancel());
   }
@@ -99,7 +105,8 @@ export class DialogueBox {
         if (step.prompt) await this.showLine(step.prompt);
         const picked = await this.choose(step.choices);
         if (picked.flag) GameState.setFlag(picked.flag[0], picked.flag[1]);
-        if (willSpeak({ ...picked, who: 'arjun' })) await this.showLine({ who: 'arjun', text: picked.text, hi: picked.hi });
+        const said = resolveLine(picked);
+        if (willSpeak({ ...said, who: 'arjun' })) await this.showLine({ who: 'arjun', text: said.text, hi: said.hi });
         for (const line of picked.reply ?? []) await this.showLine(line);
       } else {
         await this.showLine(step);
@@ -120,7 +127,8 @@ export class DialogueBox {
   /** Non-blocking subtitles (e.g. an earpiece call while riding): the player keeps control. */
   async playAuto(lines: Line[]): Promise<void> {
     this.subtitle.setVisible(true);
-    for (const line of lines) {
+    for (const raw of lines) {
+      const line = resolveLine(raw);
       const sp: Speaker = SPEAKERS[line.who];
       const speak = willSpeak(line);
       const shown = displayText(line, speak);
@@ -146,11 +154,24 @@ export class DialogueBox {
     this.nameBg.setVisible(hasName);
     this.nameText.setVisible(hasName).setText(sp.name).setColor(sp.color);
     this.nameBg.setSize(this.nameText.width + 32, 36);
+
+    // Portrait (shift name + text right when shown)
+    const key = sp.portrait ? `portrait-${sp.portrait}` : '';
+    const has = !!key && this.scene.textures.exists(key);
+    this.portrait.setVisible(has);
+    this.portraitFrame.setVisible(has).setStrokeStyle(3, Phaser.Display.Color.HexStringToColor(sp.color).color);
+    if (has) this.portrait.setTexture(key).setDisplaySize(128, 128).setAlpha(sp.italic ? 0.75 : 1);
+    const left = has ? BOX_X + 160 : BOX_X + 20;
+    this.nameBg.setX(left);
+    this.nameText.setX(left + 16);
+    this.body.setX(has ? BOX_X + 168 : BOX_X + 32);
+    this.body.setWordWrapWidth(has ? BOX_W - 200 : BOX_W - 64);
     this.body.setFontStyle(sp.italic ? 'italic' : 'normal');
     this.body.setColor(sp.italic ? '#d8d2c4' : COLOR.text);
   }
 
-  private showLine(line: Line): Promise<void> {
+  private showLine(raw: Line): Promise<void> {
+    const line = resolveLine(raw);
     this.clearChoices();
     this.setSpeaker(line);
     this.body.setVisible(true).setText('');
@@ -223,13 +244,15 @@ export class DialogueBox {
     });
   }
 
-  private choose<T extends { text: string; hi?: string }>(choices: T[]): Promise<T> {
+  private choose<T extends { text: string; hi?: string; adult?: AdultVariant }>(choices: T[]): Promise<T> {
     this.body.setVisible(false);
     this.hint.setVisible(false);
     this.nameBg.setVisible(false);
     this.nameText.setVisible(false);
+    this.portrait.setVisible(false);
+    this.portraitFrame.setVisible(false);
     let selected = 0;
-    const label = (c: T): string => c.text;
+    const label = (c: T): string => resolveLine(c).text;
 
     this.choiceTexts = choices.map((_c, idx) => {
       const t = this.scene.add

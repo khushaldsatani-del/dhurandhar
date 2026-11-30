@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="18" fill="#2b4a6e"/>
+  <circle cx="130" cy="28" r="40" fill="#35597f"/>
+  <!-- shoulders / shirt -->
+  <path d="M18 160 C22 126 50 116 80 116 C110 116 138 126 142 160 Z" fill="#8fb3d9"/>
+  <path d="M64 118 L80 140 L96 118 L88 114 L80 126 L72 114 Z" fill="#dfeaf6"/>
+  <rect x="68" y="98" width="24" height="22" fill="#b67a50"/>
+  <!-- head -->
+  <ellipse cx="80" cy="70" rx="38" ry="44" fill="#c68a5e"/>
+  <ellipse cx="42" cy="74" rx="7" ry="11" fill="#b67a50"/>
+  <ellipse cx="118" cy="74" rx="7" ry="11" fill="#b67a50"/>
+  <!-- spiky hair -->
+  <path d="M42 62 C38 30 56 16 82 18 C106 18 124 32 118 62 L112 44 L104 52 L100 36 L90 48 L84 30 L76 46 L68 32 L62 48 L54 38 L50 54 Z" fill="#1b1410"/>
+  <!-- eyebrows: one raised -->
+  <path d="M54 56 Q63 48 72 54" stroke="#1b1410" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M88 58 Q97 56 106 60" stroke="#1b1410" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- eyes looking sideways -->
+  <ellipse cx="63" cy="68" rx="8" ry="7" fill="#fff"/><circle cx="67" cy="69" r="3.6" fill="#1b1410"/>
+  <ellipse cx="97" cy="69" rx="8" ry="6" fill="#fff"/><circle cx="101" cy="70" r="3.6" fill="#1b1410"/>
+  <!-- nose -->
+  <path d="M80 70 Q76 84 82 86" stroke="#9a6440" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- stubble -->
+  <g fill="#3a2a20" opacity="0.45">
+    <circle cx="60" cy="96" r="1.2"/><circle cx="66" cy="100" r="1.2"/><circle cx="72" cy="103" r="1.2"/><circle cx="80" cy="104" r="1.2"/>
+    <circle cx="88" cy="103" r="1.2"/><circle cx="94" cy="100" r="1.2"/><circle cx="100" cy="96" r="1.2"/><circle cx="64" cy="92" r="1.2"/><circle cx="96" cy="92" r="1.2"/>
+  </g>
+  <!-- smirk -->
+  <path d="M66 92 Q82 98 98 88" stroke="#6a2f22" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</svg>

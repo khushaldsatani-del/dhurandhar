@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="18" fill="#7a3a12"/>
+  <circle cx="26" cy="132" r="44" fill="#8f4818"/>
+  <!-- orange shirt, open collar, gold chain -->
+  <path d="M16 160 C20 124 50 114 80 114 C110 114 140 124 144 160 Z" fill="#e8892e"/>
+  <path d="M64 116 L80 148 L96 116 Z" fill="#b57348"/>
+  <path d="M66 120 Q80 146 94 120" stroke="#f2c230" stroke-width="3.5" fill="none"/>
+  <circle cx="80" cy="140" r="5" fill="#f2c230" stroke="#b8901a" stroke-width="1.5"/>
+  <rect x="69" y="96" width="22" height="22" fill="#a96c45"/>
+  <!-- head -->
+  <ellipse cx="80" cy="72" rx="36" ry="40" fill="#b97a52"/>
+  <ellipse cx="44" cy="76" rx="6" ry="10" fill="#a96c45"/>
+  <ellipse cx="116" cy="76" rx="6" ry="10" fill="#a96c45"/>
+  <!-- giant quiff -->
+  <path d="M44 62 C40 38 52 28 62 26 C58 8 96 -2 118 12 C110 14 106 18 108 22 C122 26 122 44 116 62 C112 46 100 40 84 40 C66 40 52 46 44 62 Z" fill="#2b1d14"/>
+  <path d="M70 18 C82 10 100 10 110 16" stroke="#6a4a34" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- brows -->
+  <path d="M54 58 Q62 52 70 56" stroke="#2b1d14" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M90 54 Q99 46 108 54" stroke="#2b1d14" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- wink + open eye -->
+  <path d="M55 68 Q62 73 70 68" stroke="#2b1d14" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="99" cy="67" rx="8" ry="8" fill="#fff"/><circle cx="99" cy="68" r="4" fill="#2b1d14"/>
+  <!-- nose -->
+  <path d="M80 70 Q75 82 82 84" stroke="#8a5434" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- pencil mustache -->
+  <path d="M64 88 Q80 84 96 88" stroke="#2b1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- toothy grin -->
+  <path d="M62 92 Q80 112 100 92 Z" fill="#5a1a14"/>
+  <path d="M65 93 L97 93 L95 98 L67 98 Z" fill="#fff"/>
+  <!-- bubblegum bubble -->
+  <circle cx="110" cy="100" r="15" fill="#ff7fb4" opacity="0.92"/>
+  <circle cx="105" cy="95" r="4" fill="#ffd0e4"/>
+</svg>

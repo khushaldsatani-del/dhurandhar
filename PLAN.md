@@ -32,8 +32,10 @@
 | Cutscene player | `src/systems/` | M01 | ✅ |
 | Phone (messages and calls) | `src/systems/` | M01 | ✅ |
 | Lifestyle (eat, sleep, clothes, shops) | `src/systems/` | M01 | 🔨 basic (clothes, breakfast) |
-| Driving (bike and car) | `src/systems/` | M01 | ✅ bike · car later |
+| Driving (bike and car) | `src/systems/` | M01 | ✅ bike: grip/drift physics, boost, horn, engine sound, skid marks, reactive traffic, cows, potholes · car later |
 | Save, flags and decisions | `src/core/` | M01 | ✅ |
+| Adult language (18+) toggle + age check | `src/core/Settings.ts` | M01 | ✅ |
+| Character portraits | `public/assets/portraits/` | M01 | ✅ original cartoon SVGs |
 | Hindi voice (audio files) + English subtitles | `src/core/Voice.ts`, `tools/voice/` | M01 | ✅ prototype voices (non-commercial) · production voices later |
 | Observation / memory puzzles | `src/systems/` | M02 | 🔨 first version (claim #4471 in M01) |
 | Training challenges (timed, stamina) | `src/systems/` | M03 | ⬜ |
@@ -65,9 +67,9 @@ Screenplay: [`docs/screenplays/v1/m01-the-ordinary-life.md`](docs/screenplays/v1
 |---|---|---|
 | 1.1 | Opening cinematic: sunrise city, V.O., the alarm, "Office nahi jaana kya?" | Cutscene |
 | 1.2 | First control: explore the apartment (phone, wardrobe, TV, photos, balcony) | Explore, Lifestyle |
-| 1.3 | Breakfast with Anita, TV news, first bike ride, Kabir's "10 minutes away" call | Dialogue, Drive |
-| 1.4 | Office: Kabir, then claim #4471 (spot the lie) | Explore, Dialogue, Observe |
-| 1.5 | Evening chai; Kabir steps away; the stranger's envelope | Cutscene |
+| 1.3 | Breakfast with Anita, TV news, first bike ride, Hamza's "10 minutes away" call | Dialogue, Drive |
+| 1.4 | Office: Hamza, then claim #4471 (spot the lie) | Explore, Dialogue, Observe |
+| 1.5 | Evening chai; Hamza steps away; the stranger's envelope | Cutscene |
 | 1.6 | Night call: "Your life may change." | Phone, Cutscene |
 
 ### M02 — The Selection · 5/10 · 30–35 min · 📝
@@ -89,7 +91,7 @@ Screenplay: [`docs/screenplays/v1/m01-the-ordinary-life.md`](docs/screenplays/v1
 | 3.4 | Language: "That wasn't an accent. That was an emergency." | Dialogue |
 | 3.5 | Driving academy (car and bike) | Drive, Training |
 | 3.6 | Combat and survival sim | Combat |
-| 3.7 | Final combined evaluation with Kabir | All |
+| 3.7 | Final combined evaluation with Hamza | All |
 | 3.8 | Result: "Nobody is. But you're getting there." | Cutscene |
 
 ### M04 — The Final Briefing · 8/10 · 30–40 min · 📝
@@ -100,13 +102,13 @@ Screenplay: [`docs/screenplays/v1/m01-the-ordinary-life.md`](docs/screenplays/v1
 | 4.3 | The new identity file | Explore |
 | 4.4 | Fictional PM receives the update | Cutscene |
 | 4.5 | "What happens if I cannot come back?" | Dialogue |
-| 4.6 | HQ free roam, goodbye call, Kabir's gift | Explore, Dialogue |
+| 4.6 | HQ free roam, goodbye call, Hamza's gift | Explore, Dialogue |
 | 4.7 | Real identity sealed in a file | Cutscene |
 
 ### M05 — The Point of No Return · 8/10 · 30–40 min · 📝
 | Scene | Name | Systems |
 |---|---|---|
-| 5.1 | Last morning in silence. Kabir: "Don't forget who you are, idiot." | Explore, Phone |
+| 5.1 | Last morning in silence. Hamza: "Don't forget who you are, idiot." | Explore, Phone |
 | 5.2 | Breakfast with Anita: the promise to call ★ choice | Dialogue |
 | 5.3 | Last ride past M01 places to the airport | Drive |
 | 5.4 | The airport, a look back | Explore |
@@ -154,7 +156,7 @@ Screenplay: [`docs/screenplays/v1/m01-the-ordinary-life.md`](docs/screenplays/v1
 
 ## 8. Immediate next steps
 1. **You:** play M01 (`npm run dev`) and give feedback on feel, pacing and jokes.
-2. **You:** approve or reject the proposed Kabir twist (STORYLINE §5) and pick the foreign city's name.
+2. **You:** approve or reject the proposed Hamza twist (STORYLINE §5) and pick the foreign city's name.
 3. Write the M02 screenplay (`docs/screenplays/v1/m02-the-selection.md`).
 4. Build M02: underground HQ, the five assessments (observation and memory system), the Meera scene.
 5. Art direction pass: choose a style and replace placeholder sprites (same texture keys).

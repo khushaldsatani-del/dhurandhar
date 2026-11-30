@@ -8,13 +8,13 @@ import { wait, tweenAsync } from '@/core/async';
 import { DEPTH } from '@/core/constants';
 import { M01, M01_PHONE } from '@/data/dialogue/v1/m01';
 
-type Step = 'findKabir' | 'claim' | 'chai' | 'done';
+type Step = 'findHamza' | 'claim' | 'chai' | 'done';
 
-/** Scenes 1.4 + 1.5 — Office with Kabir, claim #4471, evening chai, the envelope. */
+/** Scenes 1.4 + 1.5 — Office with Hamza, claim #4471, evening chai, the envelope. */
 export class M01Office extends WorldScene {
   private player!: Walker;
-  private step: Step = 'findKabir';
-  private kabir!: Phaser.GameObjects.Image;
+  private step: Step = 'findHamza';
+  private hamza!: Phaser.GameObjects.Image;
   private stranger!: Phaser.GameObjects.Image;
 
   constructor() {
@@ -23,11 +23,11 @@ export class M01Office extends WorldScene {
 
   create(): void {
     this.initWorld();
-    this.step = 'findKabir';
+    this.step = 'findHamza';
     this.phoneThreads = M01_PHONE;
 
     const { map, pts } = buildDelhiOffice(this);
-    this.kabir = this.add.image(pts.kabirSeat.x, pts.kabirSeat.y, 'kabir').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
+    this.hamza = this.add.image(pts.hamzaSeat.x, pts.hamzaSeat.y, 'hamza').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
     this.add.image(pts.chaiwala.x, pts.chaiwala.y + 4, 'chaiwala').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
     this.stranger = this.add.image(pts.bench.x, pts.bench.y - 18, 'stranger').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
     // a few colleagues
@@ -41,16 +41,16 @@ export class M01Office extends WorldScene {
     this.hud.setControls('WASD / arrows: move · E: interact · TAB: phone');
 
     this.interactions.add({
-      id: 'kabir',
-      x: pts.kabirDesk.x,
-      y: pts.kabirDesk.y,
+      id: 'hamza',
+      x: pts.hamzaDesk.x,
+      y: pts.hamzaDesk.y,
       radius: 70,
-      label: 'Kabir',
-      enabled: () => this.step === 'findKabir',
+      label: 'Hamza',
+      enabled: () => this.step === 'findHamza',
       highlight: () => true,
       onInteract: async () => {
-        this.player.face(this.kabir.x, this.kabir.y);
-        await this.say(M01.kabirOffice);
+        this.player.face(this.hamza.x, this.hamza.y);
+        await this.say(M01.hamzaOffice);
         this.step = 'claim';
         this.hud.setObjective('Review claim #4471 at your desk');
       },
@@ -63,14 +63,14 @@ export class M01Office extends WorldScene {
       label: 'Your desk · Claim #4471',
       enabled: () => this.step === 'claim',
       highlight: () => true,
-      onInteract: () => this.solveClaim(pts.kabirAtStall),
+      onInteract: () => this.solveClaim(pts.hamzaAtStall),
     });
     this.interactions.add({
       id: 'stall',
       x: pts.stall.x,
       y: pts.stall.y,
       radius: 80,
-      label: 'Tea stall · Chai with Kabir',
+      label: 'Tea stall · Chai with Hamza',
       enabled: () => this.step === 'chai',
       highlight: () => true,
       onInteract: () => this.teaStall(pts.stall),
@@ -82,7 +82,7 @@ export class M01Office extends WorldScene {
   private async intro(): Promise<void> {
     this.cine.setBlack(1);
     await this.cine.toBlack(0, 700);
-    this.hud.setObjective('Find Kabir in the claims department');
+    this.hud.setObjective('Find Hamza in the claims department');
   }
 
   private async solveClaim(stall: Phaser.Math.Vector2): Promise<void> {
@@ -99,9 +99,9 @@ export class M01Office extends WorldScene {
       }
       Sfx.confirm();
       GameState.setFlag('v1_m01_claim_first_try', firstTry);
-      // Kabir leans over
-      await tweenAsync(this, { targets: this.kabir, x: this.player.sprite.x - 50, y: this.player.sprite.y + 10, duration: 700 });
-      this.kabir.setRotation(0);
+      // Hamza leans over
+      await tweenAsync(this, { targets: this.hamza, x: this.player.sprite.x - 50, y: this.player.sprite.y + 10, duration: 700 });
+      this.hamza.setRotation(0);
       await this.dialogue.play(c.solved);
     });
     await this.eveningSkip(stall);
@@ -117,12 +117,12 @@ export class M01Office extends WorldScene {
       await this.cine.toBlack(0, 700);
       this.hud.setVisible(true);
       await this.dialogue.play(M01.eveningInvite);
-      await tweenAsync(this, { targets: this.kabir, x: 645, y: 430, duration: 900 });
-      await tweenAsync(this, { targets: this.kabir, x: stall.x + 50, y: stall.y, duration: 900 });
-      this.kabir.setRotation(Math.PI);
+      await tweenAsync(this, { targets: this.hamza, x: 645, y: 430, duration: 900 });
+      await tweenAsync(this, { targets: this.hamza, x: stall.x + 50, y: stall.y, duration: 900 });
+      this.hamza.setRotation(Math.PI);
     });
     this.step = 'chai';
-    this.hud.setObjective('Chai with Kabir at the tea stall outside');
+    this.hud.setObjective('Chai with Hamza at the tea stall outside');
   }
 
   private async teaStall(stall: Phaser.Math.Vector2): Promise<void> {
@@ -136,9 +136,9 @@ export class M01Office extends WorldScene {
       await this.dialogue.play(t.order);
       Sfx.vibrate();
       await wait(this, 500);
-      await this.dialogue.play(t.kabirLeaves);
-      this.kabir.setRotation(0);
-      await tweenAsync(this, { targets: this.kabir, x: 1320, duration: 2200 });
+      await this.dialogue.play(t.hamzaLeaves);
+      this.hamza.setRotation(0);
+      await tweenAsync(this, { targets: this.hamza, x: 1320, duration: 2200 });
 
       // The stranger
       await wait(this, 600);
@@ -156,12 +156,12 @@ export class M01Office extends WorldScene {
       await wait(this, 500);
       await this.dialogue.play(t.strangerGone);
 
-      // Kabir returns
-      this.kabir.setRotation(Math.PI);
-      await tweenAsync(this, { targets: this.kabir, x: p.x + 50, duration: 2000 });
+      // Hamza returns
+      this.hamza.setRotation(Math.PI);
+      await tweenAsync(this, { targets: this.hamza, x: p.x + 50, duration: 2000 });
       p.setRotation(0);
-      await this.dialogue.play(t.kabirBack);
-      this.kabir.setRotation(Math.PI);
+      await this.dialogue.play(t.hamzaBack);
+      this.hamza.setRotation(Math.PI);
       await wait(this, 800);
     });
     await this.goTo('M01Night');

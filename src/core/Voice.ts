@@ -27,7 +27,7 @@ const PROFILES: Record<SpeakerId, Profile> = {
   arjun: { gender: 'm', pitch: 1.0, rate: 1.0 },
   arjunThought: { gender: 'm', pitch: 0.95, rate: 0.95 },
   anita: { gender: 'f', pitch: 1.05, rate: 0.95 },
-  kabir: { gender: 'm', pitch: 1.15, rate: 1.12 },
+  hamza: { gender: 'm', pitch: 1.15, rate: 1.12 },
   stranger: { gender: 'm', pitch: 0.75, rate: 0.85 },
   caller: { gender: 'm', pitch: 0.6, rate: 0.82 },
   tv: { gender: 'f', pitch: 1.0, rate: 1.15 },

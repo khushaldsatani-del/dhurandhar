@@ -15,7 +15,7 @@ Generated offline with **Piper** neural TTS (Hindi models from `rhasspy/piper-vo
 |---|---|---|
 | Arjun | rohan (male) | natural |
 | Arjun (thinking) | rohan | slower, softer |
-| Kabir | pratham (male) | faster, slightly higher |
+| Hamza | pratham (male) | faster, slightly higher |
 | Maa (Anita) | priyamvada (female) | slightly slower and lower |
 | TV anchor | priyamvada | faster |
 | Stranger | pratham | slower, deeper |

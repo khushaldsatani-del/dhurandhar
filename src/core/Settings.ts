@@ -7,10 +7,14 @@ export type SubtitleMode = 'off' | 'en';
 interface SettingsData {
   voice: boolean;
   subtitles: SubtitleMode;
+  /** 18+ language (gaali). Only possible after the age check. */
+  adult: boolean;
+  ageConfirmed: boolean;
+  ageAsked: boolean;
 }
 
 const KEY = 'op-dhurandhar-settings-v2';
-const DEFAULTS: SettingsData = { voice: true, subtitles: 'en' };
+const DEFAULTS: SettingsData = { voice: true, subtitles: 'en', adult: false, ageConfirmed: false, ageAsked: false };
 
 function load(): SettingsData {
   try {
@@ -42,6 +46,29 @@ export const Settings = {
   },
   get subtitles(): SubtitleMode {
     return data.subtitles;
+  },
+  get adult(): boolean {
+    return data.adult && data.ageConfirmed;
+  },
+  get ageConfirmed(): boolean {
+    return data.ageConfirmed;
+  },
+  /** Answer to "Are you 18 or older?" */
+  get ageAsked(): boolean {
+    return data.ageAsked;
+  },
+  confirmAge(isAdult: boolean): void {
+    data.ageAsked = true;
+    data.ageConfirmed = isAdult;
+    data.adult = isAdult;
+    persist();
+  },
+  /** Returns the new state; stays false until the age check is passed. */
+  toggleAdult(): boolean {
+    if (!data.ageConfirmed) return false;
+    data.adult = !data.adult;
+    persist();
+    return data.adult;
   },
   toggleVoice(): boolean {
     data.voice = !data.voice;

@@ -25,7 +25,7 @@
 
 ## MISSION 01 — THE ORDINARY LIFE
 **Purpose:** introduce Arjun, his lifestyle, the world and the basic controls. **Difficulty** 2/10 · **About** 20–25 min
-**Characters:** Arjun, Anita, Kabir, the envelope man, the unknown caller
+**Characters:** Arjun, Anita, Hamza, the envelope man, the unknown caller
 
 ### Scene 1.1 — Opening cinematic · `CUTSCENE`
 - **6:15 AM · INDIA · DAY 1.** Black screen. Birds, a distant train, morning traffic, a soft radio, a phone vibrating.
@@ -51,11 +51,11 @@ Rooms: bedroom, bathroom, kitchen, living room, balcony, wardrobe, desk.
 - Anita asks if he'll be home for dinner. He says he may be late. A normal, warm conversation.
 - The TV reports a fictional national security incident. Arjun pays attention, then Anita changes the channel.
 - First motorcycle ride: city roads, signals, a market street, residential lanes, a petrol station, with pedestrians, buses, autos and vendors.
-- Kabir calls (establishes the humour):
-  > **Kabir:** Bhai, where are you? · **Arjun:** Coming. · **Kabir:** You said that 20 minutes ago! · **Arjun:** Traffic. · **Kabir:** You live 10 minutes away!
+- Hamza calls (establishes the humour):
+  > **Hamza:** Bhai, where are you? · **Arjun:** Coming. · **Hamza:** You said that 20 minutes ago! · **Arjun:** Traffic. · **Hamza:** You live 10 minutes away!
 
-### Scene 1.4 — Work with Kabir · `EXPLORE` `DIALOGUE`
-- Arjun meets Kabir at work. They talk about work, weekend plans, money and an upcoming family event. A short taste of normal life.
+### Scene 1.4 — Work with Hamza · `EXPLORE` `DIALOGUE`
+- Arjun meets Hamza at work. They talk about work, weekend plans, money and an upcoming family event. A short taste of normal life.
 
 ### Scene 1.5 — The mysterious encounter · `CUTSCENE` `DIALOGUE`
 - A man at a tea stall: *"Mr. Rathore?"* · *"Yes?"* He hands over an envelope: **Tomorrow. 10:00 AM. Come alone.** He leaves.
@@ -103,11 +103,11 @@ Five progressively harder tests:
 
 ## MISSION 03 — THE MAKING OF AN AGENT
 **Purpose:** turn a civilian into a prepared undercover officer. This is the most interactive mission in V1. **Difficulty** 7/10 · **About** 40–50 min
-**Characters:** Arjun, Meera, Kabir
+**Characters:** Arjun, Meera, Hamza
 **Rule:** failing a challenge lowers the score (`v1_m03_training_scores`) but does not end the mission.
 
 ### Scene 3.1 — Entering the academy · `CUTSCENE` `DIALOGUE`
-  > **Kabir:** Welcome to paradise! · **Arjun:** You look terrible. · **Kabir:** Thank you. I've been training. · **Meera:** Enough. Training starts now.
+  > **Hamza:** Welcome to paradise! · **Arjun:** You look terrible. · **Hamza:** Thank you. I've been training. · **Meera:** Enough. Training starts now.
 
 ### Scene 3.2 — Physical training · `TRAINING`
 - Sprint, obstacle course, climbing, balance, endurance and timed events, with stamina management. Difficulty rises.
@@ -117,7 +117,7 @@ Five progressively harder tests:
 
 ### Scene 3.4 — Communication and language · `DIALOGUE`
 - Remember names, follow conversations, choose natural replies, avoid awkward lines, handle surprise questions.
-  > **Kabir:** Bro, that wasn't an accent. That was an emergency.
+  > **Hamza:** Bro, that wasn't an accent. That was an emergency.
 
 ### Scene 3.5 — Driving academy · `DRIVE` `TRAINING`
 - Car and motorcycle handling, parking, high-speed tests, controlled cornering, an obstacle course. The player chooses training vehicles.
@@ -126,17 +126,17 @@ Five progressively harder tests:
 - Fictional target range, movement, cover and positioning, reaction speed, resources, staying calm. Game mechanics only, no real-world instruction.
 
 ### Scene 3.7 — Final evaluation · `TRAINING` `OBSERVE` `DIALOGUE` `DRIVE`
-- A combined run with Kabir: timed physical challenge, observation puzzle, difficult conversation, driving challenge, simulated escape.
+- A combined run with Hamza: timed physical challenge, observation puzzle, difficult conversation, driving challenge, simulated escape.
 
 ### Scene 3.8 — The result · `CUTSCENE`
-- Kabir is first in driving. Arjun is best in observation and decisions.
+- Hamza is first in driving. Arjun is best in observation and decisions.
   > **Meera:** You're not ready yet. *(he's disappointed; she pauses)* Nobody is. But you're getting there.
 
 ---
 
 ## MISSION 04 — THE FINAL BRIEFING
 **Purpose:** reveal the larger story, the conflict and the new identity. Dialogue-heavy, mysterious, cinematic. **Difficulty** 8/10 · **About** 30–40 min
-**Characters:** Arjun, Vikram, Meera, Kabir, senior officials, the fictional PM
+**Characters:** Arjun, Vikram, Meera, Hamza, senior officials, the fictional PM
 
 ### Scene 4.1 — Emergency meeting · `PHONE` `CUTSCENE`
 - An urgent summons. Vikram, Meera and officials wait. A map of the fictional city appears.
@@ -157,8 +157,8 @@ Five progressively harder tests:
 - For the first time, Vikram looks uncomfortable.
 
 ### Scene 4.6 — Final preparation · `EXPLORE` `DIALOGUE`
-- Free roam in HQ: talk to Vikram, Meera, Kabir and officers; visit the briefing room and equipment room. An ordinary goodbye call home.
-- Kabir's gift: *"Bring it back. I don't want to explain to anyone that I lost my favourite person."*
+- Free roam in HQ: talk to Vikram, Meera, Hamza and officers; visit the briefing room and equipment room. An ordinary goodbye call home.
+- Hamza's gift: *"Bring it back. I don't want to explain to anyone that I lost my favourite person."*
 
 ### Scene 4.7 — Ending · `CUTSCENE`
 - Arjun's real identity goes into a sealed personal file. Fade to black.
@@ -167,11 +167,11 @@ Five progressively harder tests:
 
 ## MISSION 05 — THE POINT OF NO RETURN
 **Purpose:** the emotional departure, moving from training to the real world. It should feel different from everything before. **Difficulty** 8/10 · **About** 30–40 min
-**Characters:** Arjun, Anita, Kabir (message), Vikram (call), the two passengers
+**Characters:** Arjun, Anita, Hamza (message), Vikram (call), the two passengers
 
 ### Scene 5.1 — The last morning · `EXPLORE` `PHONE`
 - **5:30 AM · DAY 18.** No music, only the alarm. The same apartment as M01, now felt as a goodbye: childhood photos, bike keys, clothes, laptop, family photos.
-- Kabir texts: *"Don't forget who you are, idiot."* Arjun smiles.
+- Hamza texts: *"Don't forget who you are, idiot."* Arjun smiles.
 
 ### Scene 5.2 — Breakfast with Anita · `DIALOGUE` (choice → `v1_m05_mother_goodbye`)
   > **Anita:** Everything okay? · **Arjun:** Yes, just some work. · **Anita:** You have been working too much lately. · **Arjun:** I'll come back soon.
@@ -281,7 +281,7 @@ Five progressively harder tests:
 | Arjun | Ordinary civilian | Undercover agent in a foreign city, already compromised |
 | Vikram | Mysterious senior officer | Mentor with unanswered questions |
 | Meera | Strict instructor | Trusted mentor |
-| Kabir | Funny training partner | Close friend who misses Arjun |
+| Hamza | Funny training partner | Close friend who misses Arjun |
 | Anita | Caring mother | Worried about her son's absence |
 | Sameer | Unknown shopkeeper | First meaningful local connection |
 | Raza | Unknown | A name that keeps appearing |

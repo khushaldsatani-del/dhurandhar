@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="18" fill="#5a3a1a"/>
+  <circle cx="30" cy="30" r="40" fill="#6b4520"/>
+  <!-- vest -->
+  <path d="M16 160 C20 126 50 116 80 116 C110 116 140 126 144 160 Z" fill="#e9e2cf"/>
+  <!-- gamchha (checked towel) on shoulder -->
+  <path d="M100 118 C120 118 138 128 144 150 L128 156 C124 138 112 128 96 126 Z" fill="#c03030"/>
+  <path d="M106 120 L114 152 M118 124 L126 154 M100 132 L140 138" stroke="#f2f2f2" stroke-width="2"/>
+  <rect x="69" y="98" width="22" height="20" fill="#9a6440"/>
+  <!-- head (bald top, side hair) -->
+  <ellipse cx="80" cy="70" rx="36" ry="40" fill="#a86c44"/>
+  <ellipse cx="80" cy="40" rx="20" ry="7" fill="#c98d63" opacity="0.6"/>
+  <path d="M44 72 C42 56 46 50 50 48 L52 72 Z" fill="#1a1410"/>
+  <path d="M116 72 C118 56 114 50 110 48 L108 72 Z" fill="#1a1410"/>
+  <!-- eyes, sly -->
+  <path d="M56 64 Q64 60 72 64" stroke="#1a1410" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M88 64 Q96 60 104 64" stroke="#1a1410" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M58 70 Q64 66 70 70" stroke="#1a1410" stroke-width="3" fill="none"/>
+  <path d="M90 70 Q96 66 102 70" stroke="#1a1410" stroke-width="3" fill="none"/>
+  <!-- nose -->
+  <ellipse cx="80" cy="80" rx="7" ry="6" fill="#8a5434"/>
+  <!-- handlebar mustache -->
+  <path d="M80 88 C70 82 56 84 48 78 C50 90 62 94 80 92 C98 94 110 90 112 78 C104 84 90 82 80 88 Z" fill="#1a1410"/>
+  <!-- grin with paan-red teeth -->
+  <path d="M66 96 Q80 108 94 96 Z" fill="#7a1a14"/>
+  <path d="M69 97 L91 97 L89 100 L71 100 Z" fill="#e0a090"/>
+  <!-- kettle -->
+  <g transform="translate(8 104)">
+    <path d="M6 10 L34 10 L38 44 L2 44 Z" fill="#b8b8b8" stroke="#777" stroke-width="2"/>
+    <path d="M36 18 L50 8" stroke="#999" stroke-width="5" stroke-linecap="round"/>
+    <rect x="12" y="2" width="16" height="8" rx="3" fill="#999"/>
+  </g>
+  <path d="M60 116 Q56 106 62 100" stroke="#fff" stroke-width="2" fill="none" opacity="0.6"/>
+</svg>

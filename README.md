@@ -16,7 +16,7 @@ npm install
 npm run dev      # play in the browser at http://localhost:5173
 npm run build    # type-check + production build
 ```
-**Controls:** V Hindi voice on/off · T English subtitles on/off · WASD/arrows move · E interact · TAB phone · Space/Enter advance dialogue · on the bike: W throttle, S brake, A/D steer, Space handbrake.
+**Controls:** V Hindi voice on/off · T English subtitles on/off · G adult language (18+) · WASD/arrows move · E interact · TAB phone · Space/Enter advance dialogue · on the bike: W throttle, S brake, A/D steer, Space handbrake (drift), Shift boost, H horn.
 
 **Dev shortcuts:** `http://localhost:5173/?scene=M01Ride` jumps straight to any scene (keys: `M01Opening`, `M01Apartment`, `M01Ride`, `M01Office`, `M01Night`).
 **Automated playtest:** with `npm run dev` running, `node tools/playtest-m01.cjs` plays all of Mission 01 and saves screenshots to `tools/.shots/`.

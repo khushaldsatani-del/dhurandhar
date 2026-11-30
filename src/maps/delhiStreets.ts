@@ -53,6 +53,25 @@ export const POINTS = {
   ],
 };
 
+/** Road hazards. */
+export const POTHOLES: [number, number][] = [
+  [700, 1480], [2100, 1528], [2420, 1470], [1585, 1100], [2250, 515], [1250, 1005], [2950, 1530],
+];
+/** Speed breakers: [x, y, w, h] painted strips across the road. */
+export const BREAKERS: [number, number, number, number][] = [
+  [360, 1760, 80, 14],
+  [360, 1620, 80, 14],
+  [1000, 960, 14, 80],
+  [1540, 1300, 120, 14],
+];
+/** Cows: [x, y, axis they wander along, range]. */
+export const COWS: [number, number, 'h' | 'v', number][] = [
+  [1250, 1495, 'h', 120],
+  [880, 1000, 'h', 90],
+  [2300, 500, 'h', 140],
+  [1600, 800, 'v', 110],
+];
+
 export interface Sidewalk {
   axis: 'h' | 'v';
   at: number;
@@ -63,15 +82,21 @@ export interface Sidewalk {
 export function buildDelhiStreets(scene: Phaser.Scene): { map: MapBuilder; sidewalks: Sidewalk[] } {
   const m = new MapBuilder(scene);
   scene.cameras.main.setBackgroundColor('#4a4f3a');
-  m.floor(0, 0, STREETS_W, STREETS_H, 0x4f5640);
+  m.texFloor(0, 0, STREETS_W, STREETS_H, 'ground');
 
   const roads = Object.values(ROADS);
   const lots = Object.values(LOTS);
   const SW = 18; // sidewalk width
 
-  for (const [x, y, w, h] of roads) m.floor(x - SW, y - SW, w + SW * 2, h + SW * 2, 0x9d978a);
-  for (const [x, y, w, h] of lots) m.floor(x, y, w, h, 0x8d877a);
-  for (const [x, y, w, h] of roads) m.floor(x, y, w, h, 0x3b3d40);
+  for (const [x, y, w, h] of roads) m.texFloor(x - SW, y - SW, w + SW * 2, h + SW * 2, 'pavement');
+  for (const [x, y, w, h] of lots) m.texFloor(x, y, w, h, 'pavement').setTint(0xd8d2c6);
+  for (const [x, y, w, h] of roads) m.texFloor(x, y, w, h, 'asphalt');
+  // kerb shading + worn edge lines
+  const edge = scene.add.graphics().setDepth(DEPTH.floor + 1);
+  for (const [x, y, w, h] of roads) {
+    edge.lineStyle(3, 0x1f2022, 0.5).strokeRect(x, y, w, h);
+    edge.lineStyle(2, 0xd8d2b8, 0.35).strokeRect(x + 6, y + 6, w - 12, h - 12);
+  }
 
   // Lane markings on the main arteries
   const g = scene.add.graphics().setDepth(DEPTH.floor + 1);
@@ -109,8 +134,13 @@ export function buildDelhiStreets(scene: Phaser.Scene): { map: MapBuilder; sidew
         h -= 24;
       }
       if (w < 40 || hits(x, y, w, h)) continue;
+      scene.add.rectangle(x + 9, y + 11, w, h, 0x000000, 0.28).setOrigin(0).setDepth(DEPTH.roofs - 1); // shadow
       const roof = m.solid(x, y, w, h, roofs[rng.between(0, roofs.length - 1)], DEPTH.roofs);
       roof.setStrokeStyle(3, 0x000000, 0.2);
+      // parapet + roof clutter for a lived-in look
+      scene.add.rectangle(x + 4, y + 4, w - 8, h - 8).setOrigin(0).setStrokeStyle(2, 0xffffff, 0.12).setDepth(DEPTH.roofs + 1);
+      if (rng.frac() < 0.35) scene.add.rectangle(x + w * 0.25, y + h * 0.65, w * 0.3, 4, 0x555555, 0.8).setDepth(DEPTH.roofs + 1); // clothes line
+      if (rng.frac() < 0.3) scene.add.rectangle(x + w * 0.55, y + h * 0.55, 18, 12, 0xdddddd).setDepth(DEPTH.roofs + 1); // AC unit
       if (rng.frac() < 0.4) scene.add.rectangle(x + w * 0.7, y + h * 0.3, 14, 14, 0x2a6a9a).setDepth(DEPTH.roofs + 1); // water tank
     }
   }
@@ -139,6 +169,21 @@ export function buildDelhiStreets(scene: Phaser.Scene): { map: MapBuilder; sidew
   m.label(2930, 700, 'P  PARKING', 14, '#ffffffcc');
   // railway crossing over the main road west section (decorative)
   for (let i = 0; i < 10; i++) scene.add.rectangle(240, 1430 + i * 15, 46, 5, 0x5a4a3a).setDepth(DEPTH.floor + 1);
+
+  // Hazards
+  for (const [x, y] of POTHOLES) {
+    scene.add.ellipse(x, y, 30, 22, 0x1c1c1c, 0.9).setDepth(DEPTH.floor + 2);
+    scene.add.ellipse(x - 2, y - 2, 20, 13, 0x2a2622, 1).setDepth(DEPTH.floor + 2);
+  }
+  for (const [x, y, w, h] of BREAKERS) {
+    const g2 = scene.add.graphics().setDepth(DEPTH.floor + 2);
+    const n = Math.max(w, h) / 14;
+    for (let i = 0; i < n; i++) {
+      g2.fillStyle(i % 2 ? 0x111111 : 0xf2c230, 1);
+      if (w > h) g2.fillRect(x + i * 14, y, 14, h);
+      else g2.fillRect(x, y + i * 14, w, 14);
+    }
+  }
 
   const sidewalks: Sidewalk[] = [
     { axis: 'h', at: 1430, from: 100, to: 1500 },

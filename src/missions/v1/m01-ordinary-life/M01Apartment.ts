@@ -52,7 +52,7 @@ export class M01Apartment extends WorldScene {
           this.alarmOff = true;
           this.alarmTimer?.remove();
           this.phoneThreads = M01_PHONE;
-          this.phone.notify('Kabir', 'Bhai aaj late mat aana…');
+          this.phone.notify('Hamza', 'Bhai aaj late mat aana…');
           await this.say(M01.objects.alarmOff);
           this.hud.toast('TAB: open the phone any time');
           this.updateObjective();

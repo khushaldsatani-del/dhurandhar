@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { generatePlaceholderArt } from '@/systems/PlaceholderArt';
+import { PORTRAITS } from '@/data/characters';
 
 /**
  * Generates placeholder art, then opens the title screen.
@@ -8,6 +9,10 @@ import { generatePlaceholderArt } from '@/systems/PlaceholderArt';
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
+  }
+
+  preload(): void {
+    for (const p of PORTRAITS) this.load.svg(`portrait-${p}`, `assets/portraits/${p}.svg`, { width: 160, height: 160 });
   }
 
   create(): void {

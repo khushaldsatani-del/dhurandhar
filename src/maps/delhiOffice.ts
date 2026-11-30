@@ -33,7 +33,7 @@ export function buildDelhiOffice(scene: Phaser.Scene): { map: MapBuilder; pts: R
     scene.add.rectangle(x + 65, y + 14, 34, 14, 0x222831).setDepth(11);
   };
   desk(120, 110, '');
-  desk(320, 110, 'Kabir');
+  desk(320, 110, 'Hamza');
   desk(520, 110, 'Arjun');
   desk(720, 110, '');
   desk(120, 250, '');
@@ -53,14 +53,14 @@ export function buildDelhiOffice(scene: Phaser.Scene): { map: MapBuilder; pts: R
     map: m,
     pts: {
       spawn: V(645, 470),
-      kabirDesk: V(385, 190),
+      hamzaDesk: V(385, 190),
       arjunDesk: V(585, 190),
-      kabirSeat: V(385, 80),
+      hamzaSeat: V(385, 80),
       arjunSeat: V(585, 190),
       stall: V(280, 480),
       chaiwala: V(280, 400),
       bench: V(130, 470),
-      kabirAtStall: V(330, 480),
+      hamzaAtStall: V(330, 480),
     },
   };
 }

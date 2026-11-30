@@ -65,6 +65,10 @@ export const Sfx = {
     tone(415, 0, 0.25, 'square', 0.03);
     tone(440, 0, 0.25, 'square', 0.03);
   },
+  moo(): void {
+    tone(140, 0, 0.5, 'sawtooth', 0.04);
+    tone(110, 0.35, 0.7, 'sawtooth', 0.04);
+  },
   sting(): void {
     tone(110, 0, 1.6, 'sawtooth', 0.04);
     tone(116.5, 0, 1.6, 'sawtooth', 0.03);

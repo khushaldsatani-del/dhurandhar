@@ -22,7 +22,7 @@ MANIFEST = os.path.join(ROOT, 'src', 'data', 'voice', 'manifest.json')
 CAST = {
     'arjun':        ('rohan',      1.00, 1.00, 1.0),
     'arjunThought': ('rohan',      1.06, 0.97, 0.8),
-    'kabir':        ('pratham',    0.88, 1.10, 1.0),
+    'hamza':        ('pratham',    0.88, 1.10, 1.0),
     'anita':        ('priyamvada', 1.05, 0.95, 1.0),
     'tv':           ('priyamvada', 0.90, 1.03, 0.9),
     'stranger':     ('pratham',    1.15, 0.88, 1.0),

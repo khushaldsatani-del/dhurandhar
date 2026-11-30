@@ -55,7 +55,7 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 ## 5. Tone
 
 - Target mix: roughly **70% thriller, 20% emotion, 10% humour**.
-- Humour comes from character (Kabir, Sameer, Arjun's banter), never from mocking a culture or a people.
+- Humour comes from character (Hamza, Sameer, Arjun's banter), never from mocking a culture or a people.
 - Dialogue should sound like people talking, not like mission instructions. Natural Hindi/Urdu words in English lines are welcome ("Bhai", "Bas five more minutes").
 - Suspense is built by withholding information, not by confusing the player.
 
@@ -101,6 +101,16 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 - Every spoken line ships as an audio file. Regenerate voice after any dialogue change.
 - Prototype voices are non-commercial. Replace them before release.
 - Never ship a line without a Hindi version.
+
+## 9c. Adult language (18+)
+- The game has an **18+ adult-language mode** (Hindi gaali). It is asked once (age check) on the first new game and can be toggled with `G`.
+- Every gaali line is written with `G(...)`: a **clean version and an 18+ version**. Clean mode must always work.
+- Target: about 60% of conversational lines have an 18+ version. Suspense beats (stranger, mystery caller) and emotional beats (Papa's photo) stay clean on purpose.
+- Gaali is for comedy and anger between characters. **Never** use communal, caste, religious, regional or national slurs, nothing aimed at Pakistanis or Muslims as a people, and no sexual violence.
+- Maa swears "mom-style" only (haraamkhor, nalayak, ullu ke patthe). Hamza, street people and villains swear the hardest.
+
+## 9d. Real people & likeness
+- No real actors' or public figures' photos, faces or likenesses for characters. Every portrait is original art (`public/assets/portraits/`).
 
 ## 10. Workflow
 

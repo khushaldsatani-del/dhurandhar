@@ -32,14 +32,20 @@ interface Vehicle {
   pos: number;
   cruise: number;
   speed: number;
+  lastHonk: number;
+  lastNearMiss: number;
 }
 
-const TEXTURES = ['car-0', 'car-1', 'car-2', 'car-3', 'car-4', 'auto', 'auto', 'bus'];
+const TEXTURES = ['car-0', 'car-1', 'car-2', 'car-3', 'car-4', 'auto', 'auto', 'bus', 'scooter', 'scooter', 'truck'];
 
 export class Traffic {
   readonly group: Phaser.Physics.Arcade.Group;
   private readonly vehicles: Vehicle[] = [];
   readonly signals: Signal[] = [];
+  /** The player's vehicle: traffic brakes and honks when it is in the way. */
+  player?: { sprite: Phaser.GameObjects.Components.Transform; speed: () => number };
+  onHonk?: (x: number, y: number) => void;
+  onNearMiss?: (x: number, y: number) => void;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -54,8 +60,8 @@ export class Traffic {
         const img = this.group.create(0, 0, tex) as Phaser.Physics.Arcade.Image;
         img.setDepth(DEPTH.vehicles);
         (img.body as Phaser.Physics.Arcade.Body).pushable = false;
-        const cruise = tex === 'bus' ? 80 : tex === 'auto' ? 110 : rng.between(120, 170);
-        this.vehicles.push({ img, lane, pos: (len / lane.count) * i + rng.between(0, 40), cruise, speed: cruise });
+        const cruise = tex === 'bus' || tex === 'truck' ? 85 : tex === 'auto' ? 115 : tex === 'scooter' ? 175 : rng.between(130, 185);
+        this.vehicles.push({ img, lane, pos: (len / lane.count) * i + rng.between(0, 40), cruise, speed: cruise, lastHonk: 0, lastNearMiss: 0 });
       }
     }
   }
@@ -119,7 +125,29 @@ export class Traffic {
         if (dist > 0 && dist < 90) target = 0;
       }
 
-      v.speed = Phaser.Math.Linear(v.speed, target, Math.min(1, dt * 3));
+      // Brake (and honk) for the player if they are in the lane ahead.
+      const now = this.scene.time.now;
+      if (this.player) {
+        const px = this.player.sprite.x;
+        const py = this.player.sprite.y;
+        const ahead = (lane.axis === 'h' ? px - world.x : py - world.y) * lane.dir;
+        const side = lane.axis === 'h' ? py - world.y : px - world.x;
+        if (ahead > 0 && ahead < 120 && Math.abs(side) < 26) {
+          target = Math.min(target, ahead < 70 ? 0 : 40);
+          if (now - v.lastHonk > 2500 && v.speed > 40) {
+            v.lastHonk = now;
+            this.onHonk?.(world.x, world.y);
+          }
+        }
+        // Near miss: player flashes past at speed without touching
+        const d = Phaser.Math.Distance.Between(px, py, world.x, world.y);
+        if (d < 48 && d > 26 && this.player.speed() > 230 && now - v.lastNearMiss > 3000) {
+          v.lastNearMiss = now;
+          this.onNearMiss?.(world.x, world.y);
+        }
+      }
+
+      v.speed = Phaser.Math.Linear(v.speed, target, Math.min(1, dt * (target < v.speed ? 5 : 2)));
       v.pos = (v.pos + v.speed * dt) % len;
       const p = this.worldPos(v);
       v.img.setPosition(p.x, p.y);

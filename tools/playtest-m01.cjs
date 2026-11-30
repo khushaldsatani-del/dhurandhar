@@ -49,7 +49,9 @@ const BASE = process.argv[2] || 'http://localhost:5173/';
   }
 
   await p.goto(BASE); await sleep(2500); await shot('01-title');
-  await p.keyboard.press('Enter'); await waitScene('M01Opening'); await sleep(9000); await shot('02-opening'); await sleep(9000); await shot('02b-opening-sunrise');
+  await p.keyboard.press('Enter'); await sleep(600);
+  await p.keyboard.press(process.env.ADULT ? 'y' : 'n'); // 18+ check
+  await waitScene('M01Opening'); await sleep(9000); await shot('02-opening'); await sleep(9000); await shot('02b-opening-sunrise');
   await p.keyboard.press('Escape'); await waitScene('M01Apartment'); await sleep(2500); await shot('03-wakeup');
   const A = 'M01Apartment';
   await advance(A); await shot('04-apartment');
@@ -64,7 +66,7 @@ const BASE = process.argv[2] || 'http://localhost:5173/';
   await p.keyboard.down('w'); await sleep(1500); await p.keyboard.up('w'); await shot('09-ride-start');
   const wps = [[400,1500],[1600,1500]];
   for (const [x,y] of wps) { await tp(R, x, y, 'bike'); await sleep(600); }
-  await sleep(2500); await shot('10-ride-kabir-call');
+  await sleep(2500); await shot('10-ride-hamza-call');
   await tp(R, 1600, 900, 'bike'); await sleep(1500); await shot('10b-north-ave');
   await tp(R, 1100, 1000, 'bike'); await sleep(800); await shot('10c-market');
   await sleep(8000);

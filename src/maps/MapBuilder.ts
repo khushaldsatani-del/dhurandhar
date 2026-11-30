@@ -16,6 +16,11 @@ export class MapBuilder {
     return this.scene.add.rectangle(x, y, w, h, color, alpha).setOrigin(0).setDepth(DEPTH.floor);
   }
 
+  /** Textured floor (tiled noise texture, e.g. 'asphalt', 'pavement', 'ground'). */
+  texFloor(x: number, y: number, w: number, h: number, key: string, depth: number = DEPTH.floor): Phaser.GameObjects.TileSprite {
+    return this.scene.add.tileSprite(x, y, w, h, key).setOrigin(0).setDepth(depth);
+  }
+
   /** Solid block (wall, furniture, building). */
   solid(x: number, y: number, w: number, h: number, color: number, depth: number = DEPTH.furniture): Phaser.GameObjects.Rectangle {
     const r = this.scene.add.rectangle(x + w / 2, y + h / 2, w, h, color).setDepth(depth);

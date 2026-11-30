@@ -16,18 +16,18 @@ interface Out {
 }
 const out = new Map<string, Out>();
 
-function walk(node: unknown, src: string): void {
-  if (Array.isArray(node)) return node.forEach((n) => walk(n, src));
+function walk(node: unknown, src: string, parentWho = 'arjun'): void {
+  if (Array.isArray(node)) return node.forEach((n) => walk(n, src, parentWho));
   if (!node || typeof node !== 'object') return;
   const o = node as Record<string, unknown>;
+  // Lines have a speaker; adult variants inherit their line's speaker; choices are spoken by Arjun.
+  const who = typeof o.who === 'string' ? o.who : parentWho;
   if (typeof o.hi === 'string' && o.hi.replace(/[.…\s]/g, '')) {
-    // Lines have a speaker; choices are spoken by Arjun.
-    const who = typeof o.who === 'string' ? o.who : 'arjun';
     const hi = o.hi.replace(/\([^)]*\)/g, '').trim();
     const id = lineId(who, hi);
     out.set(id, { id, who, hi, src });
   }
-  for (const v of Object.values(o)) walk(v, src);
+  for (const [k, v] of Object.entries(o)) walk(v, src, k === 'adult' ? who : 'arjun');
 }
 
 for (const [name, data] of Object.entries(SOURCES)) walk(data, name);

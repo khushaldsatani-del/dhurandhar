@@ -3,14 +3,15 @@
 > Source of truth for in-game dialogue: `src/data/dialogue/v1/m01.ts`. Keep the two in sync.
 > Plan: `docs/versions/v1/VERSION-1-PLAN.md` · Canon: `STORYLINE.md`
 > **Status:** 🎬 first draft, built into the game (placeholder art)
+> **18+:** most lines also have an adult-language (gaali) version in `src/data/dialogue/v1/m01.ts` (`G(...)` lines).
 > **Hindi:** every line's spoken Hindi version is in `src/data/dialogue/v1/m01.ts` (the `hi` field).
 
 **Length:** 20–25 min · **Difficulty:** 2/10 · **Teaches:** walking, interacting, phone, dialogue choices, bike riding, observation
-**Characters:** Arjun Rathore, Anita Rathore (Maa), Kabir Malhotra, the Stranger, the Unknown Caller
+**Characters:** Arjun Rathore, Anita Rathore (Maa), Hamza Ali, the Stranger, the Unknown Caller
 
-**Design choice:** the envelope handover happens in the **evening at the tea stall outside the office**, with Kabir briefly away on a phone call. This merges plan scenes 1.4 and 1.5 and quietly seeds a question for later: *was Kabir's call a coincidence?* (He turns up at the academy in M03 "already there".)
+**Design choice:** the envelope handover happens in the **evening at the tea stall outside the office**, with Hamza briefly away on a phone call. This merges plan scenes 1.4 and 1.5 and quietly seeds a question for later: *was Hamza's call a coincidence?* (He turns up at the academy in M03 "already there".)
 
-**Kabir is Arjun's colleague** at the insurance firm in M01. In M03 he turns out to have been recruited first. This is a proposed twist that needs your approval.
+**Hamza is Arjun's colleague** at the insurance firm in M01. In M03 he turns out to have been recruited first. This is a proposed twist that needs your approval.
 
 ---
 
@@ -38,7 +39,7 @@
 
 | Object | Arjun says |
 |---|---|
-| Phone (side table) | Opens the phone: messages from Kabir, the family group and the bank (see below). |
+| Phone (side table) | Opens the phone: messages from Hamza, the family group and the bank (see below). |
 | Wardrobe | *Changes into a work shirt.* "Investigator mode. Very professional. Very ironed. …Mostly ironed." |
 | Mirror (bathroom) | "Not bad, Rathore. Not bad at all." *(beat)* "The hair needs a different plan." |
 | Fridge | "Milk, eggs, three-day-old dal… and Maa's 'do not touch' pickle. Respect." |
@@ -50,7 +51,7 @@
 | Front door (before ready) | **MAA:** "Without breakfast? Sit down!" / "In a vest? To office?!" |
 
 **PHONE MESSAGES**
-- **Kabir:** Bhai aaj late mat aana. Bhalla sir is in a MOOD. · Also you owe me 200 rupees. · Also 300 from last week. Total 500. Math.
+- **Hamza:** Bhai aaj late mat aana. Bhalla sir is in a MOOD. · Also you owe me 200 rupees. · Also 300 from last week. Total 500. Math.
 - **Rathore Family 👨‍👩‍👦:** **Pinky Didi:** Wedding cards are printed!!! 14th. NO EXCUSES Arjun. · **Maa:** He will come. 🙏
 - **NorthStar Bank (fictional):** Your a/c XX2209 balance is ₹3,212.40.
 
@@ -78,27 +79,27 @@
 **OBJECTIVE:** Ride to the office (follow the marker).
 
 *Around the main road, his earpiece buzzes.*
-**KABIR:** Bhai, where are you?
+**HAMZA:** Bhai, where are you?
 **ARJUN:** Coming.
-**KABIR:** You said that twenty minutes ago!
+**HAMZA:** You said that twenty minutes ago!
 **ARJUN:** Traffic.
-**KABIR:** You live TEN minutes away!
-**ARJUN:** Delhi traffic, Kabir. Ten minutes is a philosophy, not a measurement.
-**KABIR:** Bhalla sir is asking for you. Fly.
+**HAMZA:** You live TEN minutes away!
+**ARJUN:** Delhi traffic, Hamza. Ten minutes is a philosophy, not a measurement.
+**HAMZA:** Bhalla sir is asking for you. Fly.
 
 *Bumping pedestrians gets you lines like "Arre bhai, dekh ke!" and "Oye hero, slow!"*
 
 ## SCENE 1.4 — THE OFFICE
 *Claims department. Fans, files, a fridge with someone's tiffin. Bhalla sir's cabin door is shut.*
-**OBJECTIVE:** Find Kabir.
+**OBJECTIVE:** Find Hamza.
 
-**KABIR:** Mr. Arjun Rathore, arriving at 10:05 like a VIP.
+**HAMZA:** Mr. Arjun Rathore, arriving at 10:05 like a VIP.
 **ARJUN:** Did Bhalla sir notice?
-**KABIR:** He noticed. He wrote it in his little diary. Your name is in that diary more than his wife's.
-**KABIR:** Anyway. Weekend. Pinky Didi's wedding is on the 14th, na? You're dancing.
+**HAMZA:** He noticed. He wrote it in his little diary. Your name is in that diary more than his wife's.
+**HAMZA:** Anyway. Weekend. Pinky Didi's wedding is on the 14th, na? You're dancing.
 **ARJUN:** I don't dance.
-**KABIR:** At a Punjabi wedding, nobody asks if you dance. You just get pulled in.
-**KABIR:** Also, 500 rupees.
+**HAMZA:** At a Punjabi wedding, nobody asks if you dance. You just get pulled in.
+**HAMZA:** Also, 500 rupees.
 **ARJUN:** Put it in Bhalla sir's diary.
 
 **OBJECTIVE:** Review today's claim file at your desk.
@@ -112,17 +113,17 @@
 2. He heard nothing. → *Plenty of people sleep through anything. Not enough.* (Try again.)
 3. **The charger. His scooter runs on petrol, so why is an EV charger switched on in his garage?** Something else is parked there at night. He's probably sold the scooter and bought an electric one. ✔
 
-**KABIR** *(leaning over)*: How do you DO that?
+**HAMZA** *(leaning over)*: How do you DO that?
 **ARJUN:** People lie with stories. Details don't know how to lie.
-**KABIR:** Write that on a T-shirt.
+**HAMZA:** Write that on a T-shirt.
 
 ## SCENE 1.5 — THE TEA STALL
 **TITLE CARD:** 6:40 PM
-**KABIR:** Chai. My treat. Which means your treat.
-**OBJECTIVE:** Chai with Kabir at the tea stall.
+**HAMZA:** Chai. My treat. Which means your treat.
+**OBJECTIVE:** Chai with Hamza at the tea stall.
 
-*At the stall. The chaiwala pours two cups. Kabir's phone buzzes. He glances at it a beat too long.*
-**KABIR:** One minute, bhai. *(walking off)* Haan… haan, bol…
+*At the stall. The chaiwala pours two cups. Hamza's phone buzzes. He glances at it a beat too long.*
+**HAMZA:** One minute, bhai. *(walking off)* Haan… haan, bol…
 
 *A man in a plain grey shirt, who has been sitting on the bench the whole time, stands up.*
 **STRANGER:** Mr. Rathore?
@@ -131,10 +132,10 @@
 **ARJUN:** Excuse me, who are…
 *He's gone.*
 
-*Kabir comes back.*
-**KABIR:** Who was that?
+*Hamza comes back.*
+**HAMZA:** Who was that?
 **ARJUN** *(pocketing the envelope)*: Nobody. Wrong person.
-**KABIR** *(looking at the road, a little too long)*: …Hm. Okay. Drink your chai, it's getting cold.
+**HAMZA** *(looking at the road, a little too long)*: …Hm. Okay. Drink your chai, it's getting cold.
 
 ## SCENE 1.6 — NIGHT
 **TITLE CARD:** 11:20 PM

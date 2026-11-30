@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="18" fill="#3a0f12"/>
+  <circle cx="80" cy="80" r="70" fill="#4a1216"/>
+  <path d="M18 160 C22 124 50 114 80 114 C110 114 138 124 142 160 Z" fill="#0a0a0a"/>
+  <ellipse cx="80" cy="68" rx="36" ry="42" fill="#0a0a0a"/>
+  <!-- old phone receiver -->
+  <path d="M114 50 C132 56 136 80 128 100 L118 96 C122 82 120 68 110 62 Z" fill="#1a1a1a" stroke="#d55050" stroke-width="2"/>
+  <text x="80" y="88" font-family="Georgia, serif" font-size="58" font-weight="bold" text-anchor="middle" fill="#d55050">?</text>
+</svg>

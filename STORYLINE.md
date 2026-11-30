@@ -56,7 +56,8 @@
 - **Signature line:** "You think being brave is enough? It isn't. … Knowing when not to act."
 - **V1 end:** a trusted mentor and one of the few people who truly understands Arjun.
 
-### Kabir Malhotra — best friend / fellow trainee
+### Hamza Ali — best friend / fellow trainee
+- *(Renamed from Kabir Malhotra.)* Delhi boy, Arjun's colleague at Suraksha Insurance. Loud, foul-mouthed (in 18+ mode), loyal. Signature look: towering quiff, gold chain, bubblegum.
 - Age 29. Funny, talkative, competitive. A better driver than Arjun.
 - Provides comic relief and becomes emotionally important.
 - Gives Arjun a small personal gift before departure (V1 M04). *Gift object: TBD. It should matter later.*
@@ -99,8 +100,8 @@
 |---|---|---|
 | 1 | Normal day. The envelope says "Tomorrow. 10:00 AM. Come alone." That night, a call: "Your life may change." | M01 |
 | 2 | Underground HQ. Meets Vikram ("Pakistan"). Assessments, the Meera failure, the offer. | M02 |
-| ~3–16 | Academy training with Meera and Kabir | M03 |
-| ~17 | Final briefing: The Black Crescent, cover identity, the fictional PM, Kabir's gift. | M04 |
+| ~3–16 | Academy training with Meera and Hamza | M03 |
+| ~17 | Final briefing: The Black Crescent, cover identity, the fictional PM, Hamza's gift. | M04 |
 | 18 (dawn) | Last morning, breakfast with Anita, last ride, airport, flight. | M05 |
 | 18 (6:45 PM) | Lands in the city, apartment, spicy food, the same car seen twice, a watcher. | M06 |
 | 19 | Meets Sameer, market incident, photo message, the name RAZA, chase, HQ silent, "Welcome to the city, Arjun." | M07 |
@@ -120,7 +121,7 @@
 | Did Vikram know? | M07 | He goes silent, call drops | TBD |
 | The silhouetted man watching Arjun | M07 | File: SUBJECT ARJUN RATHORE, UNDER OBSERVATION | TBD |
 | Sameer's true role | M07 | Kept deliberately ordinary | TBD |
-| Was Kabir already in the program? *(PROPOSED, needs approval)* | M01 | Kabir's phone call takes him away right before the stranger appears; he watches the road "a little too long" | M03 (he's "already there" at the academy) |
+| Was Hamza already in the program? *(PROPOSED, needs approval)* | M01 | Hamza's phone call takes him away right before the stranger appears; he watches the road "a little too long" | M03 (he's "already there" at the academy) |
 
 ---
 
@@ -140,7 +141,7 @@
 ## 7. Version summaries
 
 ### V1 — The Beginning (planned)
-Arjun Rathore lives an ordinary life until an envelope at a tea stall leads him into an underground intelligence facility. Vikram Sinha offers him a mission in Pakistan. Arjun fails a test, learns from Meera that courage isn't enough, trains with his friend Kabir, and receives a new identity to infiltrate a fictional city where a mysterious organisation, The Black Crescent, operates. He says a quiet goodbye to his mother and lands in a city full of life, spice and strangers. He befriends a shopkeeper named Sameer and first hears the name RAZA. He is chased through the streets. When he gets home, headquarters is silent and an unknown sender writes: **"Welcome to the city, Arjun."** Somewhere, a man in the dark watches a file marked **SUBJECT: ARJUN RATHORE — STATUS: UNDER OBSERVATION.**
+Arjun Rathore lives an ordinary life until an envelope at a tea stall leads him into an underground intelligence facility. Vikram Sinha offers him a mission in Pakistan. Arjun fails a test, learns from Meera that courage isn't enough, trains with his friend Hamza, and receives a new identity to infiltrate a fictional city where a mysterious organisation, The Black Crescent, operates. He says a quiet goodbye to his mother and lands in a city full of life, spice and strangers. He befriends a shopkeeper named Sameer and first hears the name RAZA. He is chased through the streets. When he gets home, headquarters is silent and an unknown sender writes: **"Welcome to the city, Arjun."** Somewhere, a man in the dark watches a file marked **SUBJECT: ARJUN RATHORE — STATUS: UNDER OBSERVATION.**
 
 ### V2 — Deep Cover
 *Not written. Must answer, or deepen: who knows Arjun's name, and why.*
@@ -161,7 +162,7 @@ Arjun Rathore lives an ordinary life until an envelope at a tea stall leads him 
 4. Arjun's cover name, profession and backstory (needed for M04).
 5. ~~Arjun's personal secret~~ **Decided: missing father Ravi.** Still open: when and how it's revealed.
 6. ~~Arjun's day job~~ **Decided: insurance claims investigator.**
-7. Kabir's gift object (M04).
+7. Hamza's gift object (M04).
 8. What vehicle Arjun has in the city for the M07 chase. *Suggestion: a used motorcycle whose keys are among the items waiting in the apartment in M06.*
 9. Is the silhouetted man Raza, or someone above or beside him?
 10. Did Vikram know Arjun's identity was compromised?

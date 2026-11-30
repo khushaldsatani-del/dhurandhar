@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="18" fill="#6e2440"/>
+  <circle cx="132" cy="134" r="46" fill="#7f2c4c"/>
+  <!-- rolling pin raised -->
+  <g transform="rotate(-35 128 40)">
+    <rect x="98" y="34" width="60" height="14" rx="7" fill="#d9a066" stroke="#9a6a3a" stroke-width="2"/>
+    <rect x="88" y="37" width="12" height="8" rx="4" fill="#9a6a3a"/><rect x="156" y="37" width="12" height="8" rx="4" fill="#9a6a3a"/>
+  </g>
+  <!-- saree -->
+  <path d="M16 160 C20 124 50 114 80 114 C110 114 140 124 144 160 Z" fill="#d94d7a"/>
+  <path d="M30 160 C48 130 74 120 110 118 L118 124 C86 128 62 140 52 160 Z" fill="#f2c230"/>
+  <path d="M66 118 Q80 130 94 118" stroke="#1b1410" stroke-width="2" fill="none"/>
+  <circle cx="80" cy="129" r="3" fill="#f2c230"/>
+  <rect x="69" y="96" width="22" height="22" fill="#b88058"/>
+  <!-- head -->
+  <ellipse cx="80" cy="72" rx="36" ry="40" fill="#c98d63"/>
+  <!-- hair with bun and grey streak -->
+  <path d="M44 70 C38 34 60 26 80 26 C102 26 124 36 116 70 C112 50 100 42 80 42 C60 42 48 50 44 70 Z" fill="#2a1f1a"/>
+  <path d="M78 27 C82 34 84 40 82 44" stroke="#bdb6ae" stroke-width="4" fill="none"/>
+  <circle cx="80" cy="20" r="13" fill="#2a1f1a"/>
+  <!-- angry brows -->
+  <path d="M54 54 L72 60" stroke="#2a1f1a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M106 54 L88 60" stroke="#2a1f1a" stroke-width="4" stroke-linecap="round"/>
+  <!-- bindi -->
+  <circle cx="80" cy="52" r="4.5" fill="#d0102a"/>
+  <!-- spectacles -->
+  <circle cx="64" cy="70" r="11" fill="#ffffff22" stroke="#4a3a2a" stroke-width="2.5"/>
+  <circle cx="96" cy="70" r="11" fill="#ffffff22" stroke="#4a3a2a" stroke-width="2.5"/>
+  <path d="M75 70 L85 70" stroke="#4a3a2a" stroke-width="2.5"/>
+  <circle cx="66" cy="71" r="3.5" fill="#2a1f1a"/><circle cx="94" cy="71" r="3.5" fill="#2a1f1a"/>
+  <!-- nose -->
+  <path d="M80 74 Q76 84 82 86" stroke="#9a6440" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="87" cy="84" r="1.8" fill="#f2c230"/>
+  <!-- scolding mouth -->
+  <ellipse cx="80" cy="98" rx="11" ry="8" fill="#5a1a14"/>
+  <ellipse cx="80" cy="102" rx="6" ry="3" fill="#d96a6a"/>
+</svg>

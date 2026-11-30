@@ -43,6 +43,10 @@ export abstract class WorldScene extends Phaser.Scene {
       void this.lock(() => this.phone.browse(this.phoneThreads));
     });
     kb.on('keydown-V', () => this.hud.toast(`Hindi voice: ${Settings.toggleVoice() ? 'ON' : 'OFF'}`, 1200));
+    kb.on('keydown-G', () => {
+      if (!Settings.ageConfirmed) return this.hud.toast('Adult language needs the 18+ check (title screen)', 1600);
+      this.hud.toast(`Adult language (18+): ${Settings.toggleAdult() ? 'ON' : 'OFF'}`, 1200);
+    });
     kb.on('keydown-T', () => this.hud.toast(`English subtitles: ${Settings.subtitleLabel(Settings.cycleSubtitles())}`, 1200));
     this.events.once('shutdown', () => Voice.stop());
     if (opts.checkpoint !== false) GameState.setCheckpoint(this.scene.key);
