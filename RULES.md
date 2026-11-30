@@ -88,7 +88,7 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 
 ## 9. Code and folder rules
 
-- Stack: **Phaser 4 + TypeScript + Vite**. Run `npm run dev` to play and `npm run build` to check.
+- Stack: **Three.js (3D) + TypeScript + Vite**, UI as HTML/CSS overlay. Run `npm run dev` to play and `npm run build` to check.
 - **Content lives in data, not code.** Dialogue, mission steps, characters and items go in `src/data/` and `src/missions/`. Systems in `src/systems/` read that data.
 - One folder per mission: `src/missions/v1/m01-ordinary-life/` etc.
 - File names: `PascalCase.ts` for classes and scenes, `kebab-case` for folders and data files.
@@ -97,7 +97,8 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 - Assets go under `public/assets/<type>/`. File names are lowercase-kebab, e.g. `v1-m01-apartment-tileset.png`.
 
 ## 9b. Voice & language
-- The game is **voiced in Hindi with English subtitles** (subtitles can be turned off). Every dialogue line has English `text` and Hindi `hi`. See `docs/VOICE.md`.
+- The game has **two voice tracks: Hindi and English** (player picks; `L` toggles) plus optional English subtitles. Every dialogue line has English `text` and Hindi `hi`; both are spoken. See `docs/VOICE.md`.
+- English lines are natural **Indian English** (they are spoken too), not word-for-word translations.
 - Every spoken line ships as an audio file. Regenerate voice after any dialogue change.
 - Prototype voices are non-commercial. Replace them before release.
 - Never ship a line without a Hindi version.

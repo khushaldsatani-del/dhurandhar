@@ -16,7 +16,8 @@ npm install
 npm run dev      # play in the browser at http://localhost:5173
 npm run build    # type-check + production build
 ```
-**Controls:** V Hindi voice on/off · T English subtitles on/off · G adult language (18+) · WASD/arrows move · E interact · TAB phone · Space/Enter advance dialogue · on the bike: W throttle, S brake, A/D steer, Space handbrake (drift), Shift boost, H horn.
+**Controls:** WASD move · SHIFT jog · E interact · TAB phone · Q/R rotate camera · Space/Enter next line · V voice on/off · L dialogue language (Hindi/English) · T English subtitles · G adult language (18+)
+**On the bike:** W gas · S brake/reverse · A/D steer · SPACE handbrake (drift) · SHIFT boost · H horn · C camera (chase / far / helmet) · M full map
 
 **Dev shortcuts:** `http://localhost:5173/?scene=M01Ride` jumps straight to any scene (keys: `M01Opening`, `M01Apartment`, `M01Ride`, `M01Office`, `M01Night`).
 **Automated playtest:** with `npm run dev` running, `node tools/playtest-m01.cjs` plays all of Mission 01 and saves screenshots to `tools/.shots/`.
@@ -32,16 +33,16 @@ dhurandhar/
 │   └── ASSET_CREDITS.md        # every asset's source & licence
 ├── src/
 │   ├── main.ts                 # entry point
-│   ├── config/                 # game config (size, physics, scene list)
 │   ├── core/                   # save/load, decision flags, event bus, game state
-│   ├── systems/                # reusable gameplay: dialogue, cutscene, drive, chase, phone…
-│   ├── scenes/                 # Phaser scenes (boot, title, menus, world)
+│   ├── systems/dialogue/       # dialogue data types (clean + 18+ variants)
 │   ├── missions/v1/mNN-…/      # one folder per mission: steps, triggers, map hookups
-│   ├── maps/                   # code-built placeholder maps (Delhi flat, streets, office)
-│   ├── ui/                     # HUD, phone UI, dialogue box, menus
+│   ├── engine/                 # Three.js renderer + loop, scenes, input, tweens, collision
+│   ├── world/                  # 3D builders: Delhi city + road graph, apartment, office, people, vehicles, textures, sky
+│   ├── gameplay/               # bike physics, chase camera, traffic, pedestrians, GPS route, on-foot controls
+│   ├── ui/                     # DOM overlay: HUD, dialogue, phone, cinematics, GTA-style minimap, speedometer, menus
 │   └── data/                   # characters, dialogue (by version), items
 ├── public/assets/              # sprites, tilesets, maps, ui, cutscenes, fonts, audio/*
 └── tools/                      # helper scripts (asset processing etc.)
 ```
 
-**Stack:** Phaser 4 · TypeScript · Vite. Maps can be drawn in the free [Tiled](https://www.mapeditor.org/) editor and exported as JSON into `public/assets/maps/`.
+**Stack:** Three.js (3D) · TypeScript · Vite · HTML/CSS overlay UI. 3D models are built in code for now; real models (glTF) can replace them later.

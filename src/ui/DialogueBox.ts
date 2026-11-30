@@ -1,105 +1,50 @@
-import Phaser from 'phaser';
 import { SPEAKERS, type Speaker, type SpeakerId } from '@/data/characters';
 import { GameState } from '@/core/GameState';
 import { Settings } from '@/core/Settings';
 import { Voice, type Speech } from '@/core/Voice';
 import { Sfx } from '@/core/Sfx';
-import { COLOR, DEPTH, FONT, GAME_WIDTH } from '@/core/constants';
+import { el, uiRoot } from '@/ui/dom';
 import { isChoice, resolveLine, type AdultVariant, type Dialogue, type Line } from '@/systems/dialogue/types';
 
-const BOX_X = 40;
-const BOX_Y = 548;
-const BOX_W = GAME_WIDTH - 80;
-const BOX_H = 150;
-const CHARS_PER_SEC = 45;
-const SPEAKING = '🔊  · · ·';
-
-/** Text the player sees for a line: English subtitles, or '' when subtitles are off and the line is spoken. */
-export function displayText(line: { text: string; hi?: string }, speaking: boolean): string {
+/** Subtitle text for a line ('' = hide because it is spoken and subtitles are off). */
+export function displayText(line: { text: string }, speaking: boolean): string {
   if (Settings.subtitles === 'en') return line.text;
-  // Subtitles off: only hide text when the line is actually being spoken.
   return speaking ? '' : line.text;
 }
 
-function graphemes(text: string): string[] {
-  try {
-    return Array.from(new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(text), (g) => g.segment);
-  } catch {
-    return Array.from(text);
-  }
+/** Would this line be voiced right now (in the chosen voice language)? */
+export function willSpeak(line: { text: string; hi?: string; who?: SpeakerId }): boolean {
+  if (!Settings.voice) return false;
+  const spoken = Voice.spokenText(line);
+  if (!spoken || spoken.replace(/[.…\s]/g, '').length === 0) return false;
+  return Voice.hasClip(spoken, line.who ?? 'arjun') || Voice.available;
 }
 
-export function willSpeak(line: { hi?: string; who?: SpeakerId }): boolean {
-  if (!Settings.voice || !line.hi || line.hi.replace(/[.…\s]/g, '').length === 0) return false;
-  return Voice.hasClip(line.hi, line.who ?? 'arjun') || Voice.available;
-}
-
-/**
- * Bottom-of-screen dialogue box: Hindi voice, subtitles (off / Hindi / English),
- * typewriter text when silent, name tags and branching choices.
- */
+/** Bottom dialogue box: portrait, name, voice + subtitles, typewriter, choices. */
 export class DialogueBox {
-  private readonly root: Phaser.GameObjects.Container;
-  private readonly nameBg: Phaser.GameObjects.Rectangle;
-  private readonly nameText: Phaser.GameObjects.Text;
-  private readonly body: Phaser.GameObjects.Text;
-  private readonly hint: Phaser.GameObjects.Text;
-  private readonly subtitle: Phaser.GameObjects.Text;
-  private readonly portrait: Phaser.GameObjects.Image;
-  private readonly portraitFrame: Phaser.GameObjects.Rectangle;
-  private choiceTexts: Phaser.GameObjects.Text[] = [];
-  private typing?: Phaser.Time.TimerEvent;
-  private finishTyping?: () => void;
+  private readonly box = el('div', 'dialogue hidden', uiRoot());
+  private readonly portrait = el('div', 'portrait', this.box);
+  private readonly img = el('img', '', this.portrait);
+  private readonly body = el('div', 'body', this.box);
+  private readonly name = el('div', 'name', this.body);
+  private readonly text = el('div', 'text', this.body);
+  private readonly choicesEl = el('div', 'choices hidden', this.body);
+  private readonly hint = el('div', 'hint', this.box, '▼');
+  private readonly subtitle = el('div', 'subtitle hidden', uiRoot());
   private speech?: Speech;
 
-  constructor(private readonly scene: Phaser.Scene) {
-    const bg = scene.add
-      .rectangle(BOX_X, BOX_Y, BOX_W, BOX_H, COLOR.panel, 0.92)
-      .setOrigin(0)
-      .setStrokeStyle(2, COLOR.panelEdge);
-    this.nameBg = scene.add.rectangle(BOX_X + 20, BOX_Y - 18, 200, 36, 0x000000, 0.95).setOrigin(0).setStrokeStyle(2, COLOR.goldHex);
-    this.nameText = scene.add.text(BOX_X + 36, BOX_Y - 11, '', { fontFamily: FONT.sans, fontSize: '20px', fontStyle: 'bold' });
-    this.body = scene.add.text(BOX_X + 32, BOX_Y + 30, '', {
-      fontFamily: FONT.sans,
-      fontSize: '24px',
-      color: COLOR.text,
-      wordWrap: { width: BOX_W - 64 },
-      lineSpacing: 8,
-    });
-    this.hint = scene.add.text(BOX_X + BOX_W - 36, BOX_Y + BOX_H - 30, '▼', { fontFamily: FONT.sans, fontSize: '18px', color: COLOR.gold });
-    scene.tweens.add({ targets: this.hint, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
-
-    this.subtitle = scene.add
-      .text(GAME_WIDTH / 2, BOX_Y + BOX_H - 40, '', {
-        fontFamily: FONT.sans,
-        fontSize: '22px',
-        color: COLOR.text,
-        backgroundColor: '#000000b0',
-        padding: { x: 14, y: 8 },
-        align: 'center',
-        wordWrap: { width: 900 },
-      })
-      .setOrigin(0.5, 1)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.dialogue)
-      .setVisible(false);
-
-    // Portrait sits on the left, overlapping the top edge of the box.
-    this.portraitFrame = scene.add.rectangle(BOX_X + 14, BOX_Y - 34, 132, 132, 0x000000).setOrigin(0).setStrokeStyle(3, COLOR.goldHex);
-    this.portrait = scene.add.image(BOX_X + 16, BOX_Y - 32, '__DEFAULT').setOrigin(0).setDisplaySize(128, 128);
-
-    this.root = scene.add.container(0, 0, [bg, this.nameBg, this.nameText, this.body, this.hint, this.portraitFrame, this.portrait]);
-    this.root.setScrollFactor(0).setDepth(DEPTH.dialogue).setVisible(false);
-    scene.events.once('shutdown', () => this.speech?.cancel());
-  }
-
   get isOpen(): boolean {
-    return this.root.visible;
+    return !this.box.classList.contains('hidden');
   }
 
-  /** Play a full dialogue (lines + choices). Resolves when the box closes. */
+  stop(): void {
+    this.speech?.cancel();
+    this.box.classList.add('hidden');
+    this.subtitle.classList.add('hidden');
+  }
+
   async play(dialogue: Dialogue): Promise<void> {
-    this.root.setVisible(true);
+    this.box.classList.remove('hidden');
     for (const step of dialogue) {
       if (isChoice(step)) {
         if (step.prompt) await this.showLine(step.prompt);
@@ -112,206 +57,173 @@ export class DialogueBox {
         await this.showLine(step);
       }
     }
-    this.root.setVisible(false);
+    this.box.classList.add('hidden');
   }
 
-  /** Ask a question and return the picked option index (no flags applied). Used by puzzles. */
   async ask(prompt: Line | null, options: { text: string; hi?: string }[]): Promise<number> {
-    this.root.setVisible(true);
+    this.box.classList.remove('hidden');
     if (prompt) await this.showLine(prompt);
     const picked = await this.choose(options);
-    this.root.setVisible(false);
+    this.box.classList.add('hidden');
     return options.indexOf(picked);
   }
 
-  /** Non-blocking subtitles (e.g. an earpiece call while riding): the player keeps control. */
+  /** Non-blocking subtitles (earpiece call while riding). */
   async playAuto(lines: Line[]): Promise<void> {
-    this.subtitle.setVisible(true);
+    this.subtitle.classList.remove('hidden');
     for (const raw of lines) {
       const line = resolveLine(raw);
       const sp: Speaker = SPEAKERS[line.who];
       const speak = willSpeak(line);
       const shown = displayText(line, speak);
-      this.subtitle.setText(shown ? (sp.name ? `${sp.name}: ${shown}` : shown) : `🔊 ${sp.name}`).setColor(sp.color);
+      this.subtitle.textContent = shown ? `${sp.name}: ${shown}` : `🔊 ${sp.name}`;
+      this.subtitle.style.color = sp.color;
       if (speak) {
-        this.speech = Voice.speak(line.hi!, line.who);
+        this.speech = Voice.speak(line);
         await this.speech.done;
-        await this.delay(250);
-      } else {
-        await this.delay(900 + line.text.length * 45);
-      }
+        await sleep(220);
+      } else await sleep(900 + line.text.length * 45);
     }
-    this.subtitle.setVisible(false);
-  }
-
-  private delay(ms: number): Promise<void> {
-    return new Promise((r) => this.scene.time.delayedCall(ms, () => r()));
+    this.subtitle.classList.add('hidden');
   }
 
   private setSpeaker(line: Line): void {
     const sp: Speaker = SPEAKERS[line.who];
-    const hasName = sp.name.length > 0;
-    this.nameBg.setVisible(hasName);
-    this.nameText.setVisible(hasName).setText(sp.name).setColor(sp.color);
-    this.nameBg.setSize(this.nameText.width + 32, 36);
-
-    // Portrait (shift name + text right when shown)
-    const key = sp.portrait ? `portrait-${sp.portrait}` : '';
-    const has = !!key && this.scene.textures.exists(key);
-    this.portrait.setVisible(has);
-    this.portraitFrame.setVisible(has).setStrokeStyle(3, Phaser.Display.Color.HexStringToColor(sp.color).color);
-    if (has) this.portrait.setTexture(key).setDisplaySize(128, 128).setAlpha(sp.italic ? 0.75 : 1);
-    const left = has ? BOX_X + 160 : BOX_X + 20;
-    this.nameBg.setX(left);
-    this.nameText.setX(left + 16);
-    this.body.setX(has ? BOX_X + 168 : BOX_X + 32);
-    this.body.setWordWrapWidth(has ? BOX_W - 200 : BOX_W - 64);
-    this.body.setFontStyle(sp.italic ? 'italic' : 'normal');
-    this.body.setColor(sp.italic ? '#d8d2c4' : COLOR.text);
+    this.name.textContent = sp.name;
+    this.name.style.color = sp.color;
+    this.name.style.borderColor = sp.color;
+    this.name.classList.toggle('hidden', !sp.name);
+    this.portrait.classList.toggle('hidden', !sp.portrait);
+    if (sp.portrait) {
+      this.img.src = `assets/portraits/${sp.portrait}.svg`;
+      this.portrait.style.borderColor = sp.color;
+      this.portrait.style.opacity = sp.italic ? '0.8' : '1';
+    }
+    this.text.classList.toggle('italic', !!sp.italic);
   }
 
   private showLine(raw: Line): Promise<void> {
     const line = resolveLine(raw);
-    this.clearChoices();
+    this.choicesEl.classList.add('hidden');
+    this.text.classList.remove('hidden', 'speaking');
     this.setSpeaker(line);
-    this.body.setVisible(true).setText('');
-    this.hint.setVisible(false);
-
     const speak = willSpeak(line);
     const shown = displayText(line, speak);
+    this.hint.classList.add('hidden');
 
     return new Promise((resolve) => {
       let finished = false;
-      const cleanup = (): void => {
-        this.scene.input.keyboard?.off('keydown', onKey);
-        this.scene.input.off('pointerdown', advance);
-      };
+      let typing: ReturnType<typeof setInterval> | null = null;
       const end = (): void => {
         if (finished) return;
         finished = true;
-        cleanup();
+        if (typing) clearInterval(typing);
+        window.removeEventListener('keydown', onKey);
+        this.box.removeEventListener('pointerdown', advance);
         resolve();
       };
+      const finishTyping = (): boolean => {
+        if (!typing) return false;
+        clearInterval(typing);
+        typing = null;
+        this.text.textContent = shown;
+        this.hint.classList.remove('hidden');
+        return true;
+      };
       const advance = (): void => {
-        if (this.finishTyping) {
-          this.finishTyping();
-          return;
-        }
+        if (finishTyping()) return;
         this.speech?.cancel();
         end();
       };
       const onKey = (e: KeyboardEvent): void => {
-        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE' || e.code === 'NumpadEnter') advance();
+        if (e.repeat) return;
+        if (['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(e.code)) advance();
       };
 
       if (speak) {
-        // Voice line: show the subtitle (or a speaking indicator) and auto-advance when speech ends.
-        if (shown) this.body.setText(shown);
-        else this.body.setText(SPEAKING).setColor(COLOR.dim);
-        this.hint.setVisible(true);
-        this.speech = Voice.speak(line.hi!, line.who);
-        void this.speech.done.then(() => this.delay(350)).then(end);
+        if (shown) this.text.textContent = shown;
+        else {
+          this.text.textContent = '🔊  · · ·';
+          this.text.classList.add('speaking');
+        }
+        this.hint.classList.remove('hidden');
+        this.speech = Voice.speak(line);
+        void this.speech.done.then(() => sleep(320)).then(end);
       } else {
-        // Silent line: typewriter, wait for the player. Step by grapheme so Hindi conjuncts never split.
         const chars = graphemes(shown);
         let i = 0;
-        const done = (): void => {
-          this.typing?.remove();
-          this.typing = undefined;
-          this.finishTyping = undefined;
-          this.body.setText(shown);
-          this.hint.setVisible(true);
-        };
-        this.finishTyping = done;
-        this.typing = this.scene.time.addEvent({
-          delay: 1000 / CHARS_PER_SEC,
-          loop: true,
-          callback: () => {
-            i++;
-            this.body.setText(chars.slice(0, i).join(''));
-            if (i % 4 === 0 && chars[i] !== ' ') Sfx.blip();
-            if (i >= chars.length) done();
-          },
-        });
+        this.text.textContent = '';
+        typing = setInterval(() => {
+          i++;
+          this.text.textContent = chars.slice(0, i).join('');
+          if (i % 4 === 0) Sfx.blip();
+          if (i >= chars.length) finishTyping();
+        }, 22);
       }
-
-      // Defer listener registration so the key press that opened the box doesn't skip line 1.
-      this.scene.time.delayedCall(60, () => {
+      setTimeout(() => {
         if (finished) return;
-        this.scene.input.keyboard?.on('keydown', onKey);
-        this.scene.input.on('pointerdown', advance);
-      });
+        window.addEventListener('keydown', onKey);
+        this.box.addEventListener('pointerdown', advance);
+      }, 80);
     });
   }
 
   private choose<T extends { text: string; hi?: string; adult?: AdultVariant }>(choices: T[]): Promise<T> {
-    this.body.setVisible(false);
-    this.hint.setVisible(false);
-    this.nameBg.setVisible(false);
-    this.nameText.setVisible(false);
-    this.portrait.setVisible(false);
-    this.portraitFrame.setVisible(false);
-    let selected = 0;
-    const label = (c: T): string => resolveLine(c).text;
-
-    this.choiceTexts = choices.map((_c, idx) => {
-      const t = this.scene.add
-        .text(BOX_X + 40, BOX_Y + 18 + idx * 40, '', {
-          fontFamily: FONT.sans,
-          fontSize: '22px',
-          color: COLOR.text,
-          wordWrap: { width: BOX_W - 100 },
-        })
-        .setInteractive({ useHandCursor: true });
-      t.on('pointerover', () => {
-        selected = idx;
+    this.text.classList.add('hidden');
+    this.name.classList.add('hidden');
+    this.portrait.classList.add('hidden');
+    this.hint.classList.add('hidden');
+    this.choicesEl.classList.remove('hidden');
+    this.choicesEl.replaceChildren();
+    let sel = 0;
+    const rows = choices.map((c, i) => {
+      const r = el('div', 'choice click', this.choicesEl);
+      r.addEventListener('mouseenter', () => {
+        sel = i;
         render();
       });
-      this.root.add(t);
-      return t;
+      r.addEventListener('click', () => pick(i));
+      void c;
+      return r;
     });
-
-    const render = (): void => {
-      this.choiceTexts.forEach((t, idx) => {
-        t.setColor(idx === selected ? COLOR.gold : COLOR.dim);
-        t.setText(`${idx === selected ? '▶' : '  '} ${idx + 1}.  ${label(choices[idx])}`);
+    const render = (): void =>
+      rows.forEach((r, i) => {
+        r.textContent = `${i === sel ? '▶' : '  '} ${i + 1}.  ${resolveLine(choices[i]).text}`;
+        r.classList.toggle('sel', i === sel);
       });
-    };
     render();
-
-    return new Promise((resolve) => {
-      const pick = (idx: number): void => {
-        cleanup();
-        Sfx.confirm();
-        this.clearChoices();
-        this.body.setVisible(true);
-        resolve(choices[idx]);
-      };
-      const onKey = (e: KeyboardEvent): void => {
-        if (e.code === 'ArrowUp' || e.code === 'KeyW') selected = (selected + choices.length - 1) % choices.length;
-        else if (e.code === 'ArrowDown' || e.code === 'KeyS') selected = (selected + 1) % choices.length;
-        else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') return pick(selected);
-        else {
-          const n = Number(e.key);
-          if (n >= 1 && n <= choices.length) return pick(n - 1);
-        }
-        render();
-      };
-      const clickHandlers = this.choiceTexts.map((t, idx) => {
-        const h = (): void => pick(idx);
-        t.on('pointerdown', h);
-        return h;
-      });
-      const cleanup = (): void => {
-        this.scene.input.keyboard?.off('keydown', onKey);
-        this.choiceTexts.forEach((t, idx) => t.off('pointerdown', clickHandlers[idx]));
-      };
-      this.scene.time.delayedCall(60, () => this.scene.input.keyboard?.on('keydown', onKey));
-    });
+    let resolveFn: (c: T) => void = () => {};
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.repeat) return;
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') sel = (sel + choices.length - 1) % choices.length;
+      else if (e.code === 'ArrowDown' || e.code === 'KeyS') sel = (sel + 1) % choices.length;
+      else if (['Enter', 'Space', 'KeyE'].includes(e.code)) return pick(sel);
+      else {
+        const n = Number(e.key);
+        if (n >= 1 && n <= choices.length) return pick(n - 1);
+      }
+      render();
+    };
+    const pick = (i: number): void => {
+      window.removeEventListener('keydown', onKey);
+      Sfx.confirm();
+      this.choicesEl.classList.add('hidden');
+      this.text.classList.remove('hidden');
+      resolveFn(choices[i]);
+    };
+    setTimeout(() => window.addEventListener('keydown', onKey), 80);
+    return new Promise((r) => (resolveFn = r));
   }
+}
 
-  private clearChoices(): void {
-    this.choiceTexts.forEach((t) => t.destroy());
-    this.choiceTexts = [];
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function graphemes(text: string): string[] {
+  try {
+    return Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text), (g) => g.segment);
+  } catch {
+    return Array.from(text);
   }
 }

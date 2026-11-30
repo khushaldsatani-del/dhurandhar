@@ -1,189 +1,141 @@
 import type { SpeakerId } from '@/data/characters';
 import { lineId } from '@/core/lineId';
+import { Settings, type VoiceLang } from '@/core/Settings';
 import manifest from '@/data/voice/manifest.json';
 
 /**
- * Hindi speech.
- *  1. Recorded / generated audio file for the line, if one exists
- *     (public/assets/audio/voice/hi/<lineId>.mp3, listed in src/data/voice/manifest.json).
- *  2. Otherwise the browser's built-in Hindi text-to-speech (Web Speech API).
- * See docs/VOICE.md.
- *
- * Quality depends on the browser: Microsoft Edge has natural Hindi voices (Madhur = male,
- * Swara = female); Chrome has "Google हिन्दी" (female); Safari/macOS has "Lekha".
+ * Spoken dialogue in Hindi or English (Settings.voiceLang).
+ *  1. Pre-generated audio file: public/assets/audio/voice/<lang>/<lineId>.mp3 (see docs/VOICE.md)
+ *  2. Otherwise the browser's own text-to-speech in that language.
  */
+const CLIPS = manifest as unknown as Record<VoiceLang, Record<string, number>>;
+let current: HTMLAudioElement | null = null;
 
 interface Profile {
   gender: 'm' | 'f';
   pitch: number;
   rate: number;
 }
-
-const CLIPS = manifest as Record<string, number>;
-const CLIP_DIR = 'assets/audio/voice/hi/';
-let current: HTMLAudioElement | null = null;
-
-const PROFILES: Record<SpeakerId, Profile> = {
-  arjun: { gender: 'm', pitch: 1.0, rate: 1.0 },
-  arjunThought: { gender: 'm', pitch: 0.95, rate: 0.95 },
+const PROFILES: Partial<Record<SpeakerId, Profile>> = {
   anita: { gender: 'f', pitch: 1.05, rate: 0.95 },
-  hamza: { gender: 'm', pitch: 1.15, rate: 1.12 },
-  stranger: { gender: 'm', pitch: 0.75, rate: 0.85 },
-  caller: { gender: 'm', pitch: 0.6, rate: 0.82 },
-  tv: { gender: 'f', pitch: 1.0, rate: 1.15 },
-  chaiwala: { gender: 'm', pitch: 1.2, rate: 1.05 },
-  passerby: { gender: 'm', pitch: 1.05, rate: 1.15 },
+  tv: { gender: 'f', pitch: 1, rate: 1.15 },
   passerbyF: { gender: 'f', pitch: 1.1, rate: 1.15 },
+  hamza: { gender: 'm', pitch: 1.15, rate: 1.12 },
+  caller: { gender: 'm', pitch: 0.6, rate: 0.82 },
+  stranger: { gender: 'm', pitch: 0.75, rate: 0.85 },
   vo: { gender: 'm', pitch: 0.85, rate: 0.88 },
-  note: { gender: 'm', pitch: 0.9, rate: 0.85 },
 };
-
-const MALE_HINTS = ['madhur', 'hemant', 'male', 'aarav', 'kunal', 'prabhat', 'rishi', 'arjun', 'aditya'];
-const FEMALE_HINTS = ['swara', 'kalpana', 'lekha', 'female', 'google', 'ananya', 'aditi', 'kajal', 'heera', 'neerja'];
-
-let hindiVoices: SpeechSynthesisVoice[] = [];
-let ready = false;
-
-function synth(): SpeechSynthesis | null {
-  try {
-    return typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
-  } catch {
-    return null;
-  }
-}
-
-function refresh(): void {
-  const s = synth();
-  if (!s) return;
-  hindiVoices = s.getVoices().filter((v) => v.lang.toLowerCase().startsWith('hi'));
-  // Prefer high-quality "natural/online" voices first.
-  hindiVoices.sort((a, b) => Number(/natural|online|neural/i.test(b.name)) - Number(/natural|online|neural/i.test(a.name)));
-  ready = true;
-}
-
-{
-  const s = synth();
-  if (s) {
-    refresh();
-    s.addEventListener?.('voiceschanged', refresh);
-  }
-}
-
-function pick(gender: 'm' | 'f'): SpeechSynthesisVoice | undefined {
-  const hints = gender === 'm' ? MALE_HINTS : FEMALE_HINTS;
-  return hindiVoices.find((v) => hints.some((h) => v.name.toLowerCase().includes(h))) ?? hindiVoices[0];
-}
-
-function hasRealGender(gender: 'm' | 'f'): boolean {
-  const hints = gender === 'm' ? MALE_HINTS : FEMALE_HINTS;
-  return hindiVoices.some((v) => hints.some((h) => v.name.toLowerCase().includes(h)));
-}
+const DEFAULT_PROFILE: Profile = { gender: 'm', pitch: 1, rate: 1 };
 
 export interface Speech {
   done: Promise<void>;
   cancel: () => void;
 }
-
 const SILENT: Speech = { done: Promise.resolve(), cancel: () => {} };
 
-function playClip(id: string): Speech {
-  const audio = new Audio(CLIP_DIR + id + '.mp3');
-  current?.pause();
-  current = audio;
+export function cleanSpoken(text: string): string {
+  return text.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function synth(): SpeechSynthesis | null {
+  try {
+    return 'speechSynthesis' in window ? window.speechSynthesis : null;
+  } catch {
+    return null;
+  }
+}
+
+function browserVoices(lang: VoiceLang): SpeechSynthesisVoice[] {
+  const s = synth();
+  if (!s) return [];
+  const all = s.getVoices();
+  return lang === 'hi' ? all.filter((v) => v.lang.toLowerCase().startsWith('hi')) : all.filter((v) => v.lang.toLowerCase() === 'en-in').concat(all.filter((v) => v.lang.toLowerCase().startsWith('en')));
+}
+
+function done(audioLike: { onDone: (f: () => void) => void; stop: () => void }, maxMs: number): Speech {
   let finish: () => void = () => {};
-  const done = new Promise<void>((resolve) => {
+  const p = new Promise<void>((resolve) => {
     let settled = false;
+    const timer = setTimeout(() => finish(), maxMs);
     finish = () => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       resolve();
     };
-    audio.onended = finish;
-    audio.onerror = finish;
-    const timer = setTimeout(finish, (CLIPS[id] ?? 4000) + 1500);
+    audioLike.onDone(finish);
   });
-  audio.play().catch(finish);
   return {
-    done,
+    done: p,
     cancel: () => {
-      audio.pause();
+      audioLike.stop();
       finish();
     },
   };
 }
 
-function clean(text: string): string {
-  return text.replace(/\([^)]*\)/g, '').trim();
-}
-
 export const Voice = {
-  /** Number of recorded / generated Hindi clips bundled with the game. */
   get clipCount(): number {
-    return Object.keys(CLIPS).length;
+    return Object.keys(CLIPS[Settings.voiceLang] ?? {}).length;
   },
 
-  /** True if this line has a recorded clip. */
-  hasClip(text: string, who: SpeakerId): boolean {
-    return lineId(who, clean(text)) in CLIPS;
+  /** The text that would be spoken for this line in the current voice language. */
+  spokenText(line: { text: string; hi?: string }): string {
+    return Settings.voiceLang === 'en' ? cleanSpoken(line.text) : line.hi ? cleanSpoken(line.hi) : '';
   },
 
-  /** True if this browser offers at least one Hindi text-to-speech voice (fallback). */
+  hasClip(spoken: string, who: SpeakerId): boolean {
+    return lineId(who, spoken) in (CLIPS[Settings.voiceLang] ?? {});
+  },
+
   get available(): boolean {
-    if (!ready) refresh();
-    return hindiVoices.length > 0;
+    return browserVoices(Settings.voiceLang).length > 0;
   },
 
-  voiceNames(): string[] {
-    return hindiVoices.map((v) => v.name);
-  },
-
-  /** Speak Hindi text as a character. Resolves when finished (or cancelled / timed out). */
-  speak(text: string, who: SpeakerId): Speech {
-    const line = clean(text);
-    if (!line) return SILENT;
-    const id = lineId(who, line);
-    if (id in CLIPS) return playClip(id);
-
+  speak(line: { text: string; hi?: string; who: SpeakerId }): Speech {
+    const lang = Settings.voiceLang;
+    const spoken = this.spokenText(line);
+    if (!spoken) return SILENT;
+    const id = lineId(line.who, spoken);
+    const clips = CLIPS[lang] ?? {};
+    if (id in clips) {
+      current?.pause();
+      const a = new Audio(`assets/audio/voice/${lang}/${id}.mp3`);
+      current = a;
+      const sp = done(
+        {
+          onDone: (f) => {
+            a.onended = f;
+            a.onerror = f;
+            a.play().catch(f);
+          },
+          stop: () => a.pause(),
+        },
+        clips[id] + 1500,
+      );
+      return sp;
+    }
     const s = synth();
-    if (!s || !this.available) return SILENT;
-
-    const prof = PROFILES[who];
-    const voice = pick(prof.gender);
-    const u = new SpeechSynthesisUtterance(line);
-    u.lang = 'hi-IN';
-    if (voice) u.voice = voice;
+    const voices = browserVoices(lang);
+    if (!s || voices.length === 0) return SILENT;
+    const prof = PROFILES[line.who] ?? DEFAULT_PROFILE;
+    const u = new SpeechSynthesisUtterance(spoken);
+    u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    u.voice = voices[0];
     u.rate = prof.rate;
-    // If there is no voice of the right gender, push pitch further to suggest it.
-    let pitch = prof.pitch;
-    if (prof.gender === 'm' && !hasRealGender('m')) pitch *= 0.72;
-    u.pitch = Math.max(0.1, Math.min(2, pitch));
-
-    let finish: () => void = () => {};
-    const done = new Promise<void>((resolve) => {
-      let settled = false;
-      finish = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve();
-      };
-      u.onend = finish;
-      u.onerror = finish;
-      // Safety net: some browsers never fire onend.
-      const timer = setTimeout(finish, 2500 + line.length * 140);
-    });
-
-    // Chrome can drop an utterance queued in the same tick as cancel(); give it a moment.
+    u.pitch = prof.pitch;
     s.cancel();
-    setTimeout(() => s.speak(u), 60);
-    return {
-      done,
-      cancel: () => {
-        s.cancel();
-        finish();
+    return done(
+      {
+        onDone: (f) => {
+          u.onend = f;
+          u.onerror = f;
+          setTimeout(() => s.speak(u), 60);
+        },
+        stop: () => s.cancel(),
       },
-    };
+      2500 + spoken.length * 140,
+    );
   },
 
   stop(): void {

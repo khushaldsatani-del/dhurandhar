@@ -3,9 +3,12 @@
  * voice: speak dialogue aloud in Hindi.  subtitles: English subtitles on/off.
  */
 export type SubtitleMode = 'off' | 'en';
+export type VoiceLang = 'hi' | 'en';
 
 interface SettingsData {
   voice: boolean;
+  /** Spoken dialogue language. */
+  voiceLang: VoiceLang;
   subtitles: SubtitleMode;
   /** 18+ language (gaali). Only possible after the age check. */
   adult: boolean;
@@ -14,7 +17,7 @@ interface SettingsData {
 }
 
 const KEY = 'op-dhurandhar-settings-v2';
-const DEFAULTS: SettingsData = { voice: true, subtitles: 'en', adult: false, ageConfirmed: false, ageAsked: false };
+const DEFAULTS: SettingsData = { voice: true, voiceLang: 'hi', subtitles: 'en', adult: false, ageConfirmed: false, ageAsked: false };
 
 function load(): SettingsData {
   try {
@@ -69,6 +72,17 @@ export const Settings = {
     data.adult = !data.adult;
     persist();
     return data.adult;
+  },
+  get voiceLang(): VoiceLang {
+    return data.voiceLang;
+  },
+  toggleVoiceLang(): VoiceLang {
+    data.voiceLang = data.voiceLang === 'hi' ? 'en' : 'hi';
+    persist();
+    return data.voiceLang;
+  },
+  voiceLangLabel(): string {
+    return data.voiceLang === 'hi' ? 'हिन्दी Hindi' : 'English';
   },
   toggleVoice(): boolean {
     data.voice = !data.voice;

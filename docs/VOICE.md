@@ -1,5 +1,7 @@
 # Voice & Subtitles
 
+> **Two voice tracks:** Hindi (`hi`) and English (`text`), chosen with `L` / the title menu. English subtitles are on by default (`T`).
+
 ## How it works now
 - The game is **spoken in Hindi**, with **English subtitles** (on by default; `T` turns them off). `V` turns the voice off.
 - Every dialogue line in `src/data/dialogue/` has English `text` (subtitle) and Hindi `hi` (spoken).
@@ -8,7 +10,10 @@
   - `src/data/voice/manifest.json` lists every file and its length.
 - If a line has no file, the game falls back to the browser's own Hindi text-to-speech, and failing that, shows the subtitle only.
 
-## Current voices: PROTOTYPE ONLY
+## English track (Indian accent)
+English lines are generated with Piper `en_US-l2arctic-medium`, using its **Hindi-speaking** speakers: RRBI (Arjun, narrator, caller), ASI (Hamza, stranger, chaiwala), SVBI (Maa), TNI (TV anchor, women passers-by). Licence: CC BY-NC 4.0, so non-commercial and prototype only.
+
+## Current Hindi voices: PROTOTYPE ONLY
 Generated offline with **Piper** neural TTS (Hindi models from `rhasspy/piper-voices`):
 
 | Character | Model | Treatment |
@@ -31,7 +36,7 @@ pip install piper-tts                # once, also needs ffmpeg
 npm run voice:export                 # collect lines -> tools/voice/lines.json
 python3 tools/voice/generate.py --models /path/to/piper-models
 ```
-The models folder needs `pratham.onnx`, `priyamvada.onnx` and `rohan.onnx`, each with its `.onnx.json`. Only new or changed lines are generated. Casting (voice, speed, pitch) is the `CAST` table in `tools/voice/generate.py`.
+The models folder needs `pratham.onnx`, `priyamvada.onnx`, `rohan.onnx` and `l2arctic.onnx`, each with its `.onnx.json`. Only new or changed lines are generated. Casting (voice, speed, pitch) is the `CAST` table in `tools/voice/generate.py`.
 
 ## Upgrading to production voices
 Same file layout, so the game code doesn't change. Only the generator does.

@@ -1,393 +1,328 @@
-import Phaser from 'phaser';
-import { WorldScene } from '@/core/WorldScene';
-import { BikeController } from '@/systems/BikeController';
-import { Traffic } from '@/systems/Traffic';
-import { BREAKERS, buildDelhiStreets, COWS, LANES, POINTS, POTHOLES, STREETS_H, STREETS_W, type Sidewalk } from '@/maps/delhiStreets';
+import * as THREE from 'three';
+import { Scene3D } from '@/engine/Scene3D';
+import { Engine } from '@/engine/Engine';
+import { Input } from '@/engine/Input';
+import { buildDelhiCity, gpsRoute, PLACES, type City } from '@/world/delhiCity';
+import { setupEnv, type Env } from '@/world/env';
+import { makeBike, type Vehicle3D } from '@/world/vehicles';
+import { BikePhysics } from '@/gameplay/BikePhysics';
+import { ChaseCamera } from '@/gameplay/ChaseCamera';
+import { Traffic3D } from '@/gameplay/Traffic3D';
+import { Pedestrians, Cows, RouteLine } from '@/gameplay/StreetLife';
 import { EngineAudio } from '@/core/EngineAudio';
 import { Sfx } from '@/core/Sfx';
 import { Voice } from '@/core/Voice';
 import { displayText, willSpeak } from '@/ui/DialogueBox';
 import { resolveLine, type Line } from '@/systems/dialogue/types';
-import { COLOR, DEPTH, FONT, GAME_HEIGHT, GAME_WIDTH } from '@/core/constants';
 import { M01 } from '@/data/dialogue/v1/m01';
 
-interface Ped {
-  img: Phaser.Physics.Arcade.Image;
-  axis: 'h' | 'v';
-  dodging: boolean;
+function rng(seed: number): () => number {
+  let s = seed;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
 /**
- * Scene 1.3b — Arjun's motorcycle ride to the office through Delhi.
- * Fun-drive features: boost, drifts (handbrake), horn, near misses, style points,
- * reactive traffic, pedestrians who dodge, cows, potholes and speed breakers.
+ * Scene 1.3b — the ride to the office in 3D.
+ * Chase camera (C cycles: chase / far / helmet), GTA-style GPS (minimap + purple route on the road, M = full map),
+ * bicycle-model steering, boost, drift, horn, reactive traffic, pedestrians, cows, potholes and speed breakers.
  */
-export class M01Ride extends WorldScene {
-  private bike!: BikeController;
-  private traffic!: Traffic;
-  private engine?: EngineAudio;
-  private wp = 0;
-  private wpMarker!: Phaser.GameObjects.Arc;
-  private arrow!: Phaser.GameObjects.Triangle;
-  private dial!: Phaser.GameObjects.Graphics;
-  private speedText!: Phaser.GameObjects.Text;
-  private gearText!: Phaser.GameObjects.Text;
-  private styleText!: Phaser.GameObjects.Text;
-  private peds: Ped[] = [];
-  private skids: Phaser.GameObjects.Image[] = [];
+export class M01Ride extends Scene3D {
+  private city!: City;
+  private env!: Env;
+  private bike!: BikePhysics;
+  private model!: Vehicle3D;
+  private chase!: ChaseCamera;
+  private traffic!: Traffic3D;
+  private peds!: Pedestrians;
+  private cows!: Cows;
+  private route!: RouteLine;
+  private engine = new EngineAudio();
+  private ring!: THREE.Mesh;
+  private skids: THREE.Mesh[] = [];
   private skidIdx = 0;
-  private camOff = new Phaser.Math.Vector2();
+  private routeTimer = 0;
+  private routeLen = 0;
   private style = 0;
-  private driftTime = 0;
-  private callActive = false;
+  private driftT = 0;
+  private bump = 0;
+  private shake = 0;
+  private lastYell = -10;
+  private lastHit = -10;
+  private lastHazard = -10;
   private called = false;
+  private callActive = false;
   private arrived = false;
-  private lastYell = 0;
-  private lastBump = 0;
-  private lastHazard = 0;
   private cowLine = false;
-  private hornKey!: Phaser.Input.Keyboard.Key;
-  private beam!: Phaser.GameObjects.Triangle;
+  private now = 0;
 
   constructor() {
     super('M01Ride');
   }
 
-  create(): void {
-    this.initWorld();
-    Object.assign(this, { wp: 0, style: 0, driftTime: 0, callActive: false, called: false, arrived: false, cowLine: false, peds: [], skids: [], skidIdx: 0 });
-    this.camOff.set(0, 0);
+  enter(): void {
     this.phoneEnabled = false;
+    this.city = buildDelhiCity();
+    this.scene.add(this.city.group);
+    this.env = setupEnv(this.scene, 'morning', 60);
+    this.camera.far = 1400;
 
-    this.physics.world.setBounds(0, 0, STREETS_W, STREETS_H);
-    const { map, sidewalks } = buildDelhiStreets(this);
+    const start = PLACES.bikeStart;
+    this.bike = new BikePhysics(start.x, start.z, 0);
+    this.model = makeBike(true);
+    this.model.root.traverse((o) => (o.castShadow = true));
+    this.scene.add(this.model.root);
+    this.chase = new ChaseCamera(this.camera);
 
-    this.bike = new BikeController(this, POINTS.start.x, POINTS.start.y, 'bike', () => this.canAct());
-    this.bike.setHeading(-Math.PI / 2);
-    // Headlight beam: makes the player easy to spot and shows where the bike points
-    this.beam = this.add.triangle(0, 0, 0, 0, 150, -42, 150, 42, 0xfff3b0, 0.13).setOrigin(0, 0.5).setDepth(DEPTH.vehicles - 1);
-    this.physics.add.collider(this.bike.sprite, map.solids, () => this.onCrash(false));
+    const r = rng(42);
+    this.traffic = new Traffic3D(this.city.group, this.city.signals, 46, { x: start.x, z: start.z }, r);
+    this.traffic.onHonk = (x, z) => {
+      if (Math.hypot(x - this.bike.x, z - this.bike.z) < 30) Sfx.horn();
+    };
+    this.traffic.onNearMiss = () => this.addStyle(50, 'CLOSE CALL!');
+    this.peds = new Pedestrians(this.city.group, this.city.sidewalks, r, 1 / 26);
+    this.cows = new Cows(this.city.group, [
+      [300, 366, 340, 374],
+      [402, 210, 398, 160],
+      [230, 248, 270, 252],
+      [560, 118, 600, 122],
+      [100, 440, 98, 430],
+    ]);
+    this.route = new RouteLine(this.city.group);
 
-    this.traffic = new Traffic(this, LANES);
-    this.traffic.addSignal(1600, 1500, 60, 60);
-    this.traffic.player = { sprite: this.bike.sprite, speed: () => this.bike.speed };
-    this.traffic.onHonk = (x, y) => this.distantHorn(x, y);
-    this.traffic.onNearMiss = (x, y) => this.addStyle(50, 'CLOSE CALL!', x, y);
-    this.physics.add.collider(this.bike.sprite, this.traffic.group, () => this.onCrash(true));
+    // Destination checkpoint (GTA-style glowing cylinder)
+    this.ring = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 2.5, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd23c, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+    this.ring.position.set(PLACES.parking.x, 1.25, PLACES.parking.z);
+    this.scene.add(this.ring);
 
-    this.spawnPedestrians(sidewalks);
-    this.spawnCows(map.solids);
-    this.makeSkidPool();
+    for (let i = 0; i < 400; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.5), new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.4, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.visible = false;
+      this.scene.add(m);
+      this.skids.push(m);
+    }
 
-    const cam = this.cameras.main;
-    cam.setBounds(0, 0, STREETS_W, STREETS_H);
-    cam.startFollow(this.bike.sprite, true, 0.1, 0.1);
-
-    this.wpMarker = this.add.circle(0, 0, 26, COLOR.goldHex, 0.35).setStrokeStyle(3, COLOR.goldHex).setDepth(DEPTH.roofs + 2);
-    this.tweens.add({ targets: this.wpMarker, scale: 1.3, duration: 600, yoyo: true, repeat: -1 });
-    this.arrow = this.add.triangle(0, 0, 0, -10, 22, 0, 0, 10, COLOR.goldHex).setDepth(DEPTH.roofs + 3);
-    this.buildDashboard();
-    this.hud.setControls('W throttle · S brake · A/D steer · SPACE handbrake (drift) · SHIFT boost · H horn');
-    this.placeMarker();
-
-    this.hornKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.H);
-    this.engine = new EngineAudio();
+    const mm = this.ui.minimap;
+    mm.roads = this.city.mapRoads;
+    mm.areas = this.city.mapAreas;
+    mm.blips = [{ x: PLACES.parking.x, z: PLACES.parking.z, color: '#ffd23c' }];
+    mm.show(true);
+    this.ui.speedo.show(true);
+    this.ui.speedo.setStyle(0);
+    this.ui.hud.setControls('W gas · S brake · A/D steer · SPACE handbrake · SHIFT boost · H horn · C camera · M map');
     this.engine.start();
-    this.events.once('shutdown', () => this.engine?.stop());
-
+    this.updateRoute();
     void this.intro();
   }
 
   private async intro(): Promise<void> {
-    this.cine.setBlack(1);
-    await this.cine.toBlack(0, 800);
-    this.hud.setObjective('Ride to the office (follow the marker)');
-    this.hud.toast('Shanti Nagar → Suraksha Insurance Co.   SHIFT = boost · SPACE = drift');
+    this.ui.cine.setBlack(1);
+    await this.ui.cine.toBlack(0, 900);
+    this.ui.hud.setObjective('Ride to the office (follow the purple GPS route)');
+    this.ui.hud.toast('Shanti Nagar → Suraksha Insurance Co. · SHIFT boost · SPACE drift · C camera');
   }
 
-  // ───────────────────────── HUD ─────────────────────────
-  private buildDashboard(): void {
-    const cx = GAME_WIDTH - 110;
-    const cy = GAME_HEIGHT - 100;
-    this.add.circle(cx, cy, 86, 0x000000, 0.6).setScrollFactor(0).setDepth(DEPTH.hud).setStrokeStyle(2, 0x3a3426);
-    this.dial = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.hud);
-    this.speedText = this.add.text(cx, cy + 26, '0', { fontFamily: FONT.mono, fontSize: '30px', color: COLOR.text }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud);
-    this.add.text(cx, cy + 50, 'km/h', { fontFamily: FONT.mono, fontSize: '12px', color: COLOR.dim }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud);
-    this.gearText = this.add.text(cx, cy - 30, 'N', { fontFamily: FONT.mono, fontSize: '18px', color: COLOR.gold }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud);
-    this.styleText = this.add
-      .text(GAME_WIDTH - 24, 20, 'STYLE 0', { fontFamily: FONT.mono, fontSize: '20px', color: COLOR.gold, backgroundColor: '#00000088', padding: { x: 10, y: 4 } })
-      .setOrigin(1, 0)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.hud);
+  private updateRoute(): void {
+    const pts = gpsRoute(this.bike.x, this.bike.z, PLACES.parking.x, PLACES.parking.z, 'N9');
+    this.route.set(pts.slice(1));
+    this.ui.minimap.route = pts;
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+    this.routeLen = len;
   }
 
-  private drawDial(): void {
-    const cx = GAME_WIDTH - 110;
-    const cy = GAME_HEIGHT - 100;
-    const g = this.dial;
-    g.clear();
-    const a0 = Phaser.Math.DegToRad(150);
-    const span = Phaser.Math.DegToRad(240);
-    const maxKmh = 140;
-    g.lineStyle(6, 0x333333, 1).beginPath().arc(cx, cy, 70, a0, a0 + span).strokePath();
-    const frac = Math.min(1, this.bike.kmh / maxKmh);
-    g.lineStyle(6, this.bike.boosting ? 0x40c8ff : COLOR.goldHex, 1).beginPath().arc(cx, cy, 70, a0, a0 + span * frac).strokePath();
-    for (let k = 0; k <= maxKmh; k += 20) {
-      const a = a0 + span * (k / maxKmh);
-      g.lineStyle(2, 0x888888, 1).lineBetween(cx + Math.cos(a) * 58, cy + Math.sin(a) * 58, cx + Math.cos(a) * 64, cy + Math.sin(a) * 64);
-    }
-    const na = a0 + span * frac;
-    g.lineStyle(3, 0xd55050, 1).lineBetween(cx, cy, cx + Math.cos(na) * 56, cy + Math.sin(na) * 56);
-    g.fillStyle(0xd55050, 1).fillCircle(cx, cy, 5);
-    // boost tank
-    g.fillStyle(0x222222, 1).fillRect(cx - 50, cy + 66, 100, 7);
-    g.fillStyle(0x40c8ff, 1).fillRect(cx - 50, cy + 66, 100 * this.bike.boostTank, 7);
-    this.speedText.setText(String(this.bike.kmh));
-    const gr = this.bike.gear;
-    this.gearText.setText(this.bike.forwardSpeed < -5 ? 'R' : this.bike.speed < 5 ? 'N' : String(gr.n));
-  }
-
-  private addStyle(points: number, label: string, x: number, y: number): void {
+  private addStyle(points: number, label: string): void {
     this.style += points;
-    this.styleText.setText(`STYLE ${this.style}`);
-    const t = this.add.text(x, y - 20, `${label} +${points}`, { fontFamily: FONT.sans, fontSize: '18px', fontStyle: 'bold', color: '#ffe27a', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(DEPTH.roofs + 5);
-    this.tweens.add({ targets: t, y: y - 70, alpha: 0, duration: 1100, onComplete: () => t.destroy() });
+    this.ui.speedo.setStyle(this.style);
+    this.ui.speedo.popup(`${label} +${points}`, window.innerWidth / 2, window.innerHeight * 0.42);
   }
 
-  private placeMarker(): void {
-    const t = POINTS.waypoints[this.wp];
-    this.wpMarker.setPosition(t.x, t.y);
-  }
-
-  // ───────────────────────── World life ─────────────────────────
-  private makeSkidPool(): void {
-    for (let i = 0; i < 360; i++) this.skids.push(this.add.image(-50, -50, 'px').setTint(0x101010).setAlpha(0).setDepth(DEPTH.floor + 3).setScale(0.8, 0.8));
-  }
-
-  private skidMark(): void {
-    const b = this.bike.sprite;
-    const back = -14;
-    const fx = Math.cos(this.bike.heading);
-    const fy = Math.sin(this.bike.heading);
-    const m = this.skids[this.skidIdx];
-    this.skidIdx = (this.skidIdx + 1) % this.skids.length;
-    m.setPosition(b.x + fx * back, b.y + fy * back).setAlpha(0.45);
-    this.tweens.killTweensOf(m);
-    this.tweens.add({ targets: m, alpha: 0, duration: 7000 });
-  }
-
-  private spawnPedestrians(walks: Sidewalk[]): void {
-    const group = this.physics.add.group({ allowGravity: false });
-    const rng = new Phaser.Math.RandomDataGenerator(['peds']);
-    for (const w of walks) {
-      const n = Math.floor(Math.abs(w.to - w.from) / 140);
-      for (let i = 0; i < n; i++) {
-        const along = rng.between(w.from, w.to);
-        const x = w.axis === 'h' ? along : w.at + rng.between(-4, 4);
-        const y = w.axis === 'h' ? w.at + rng.between(-4, 4) : along;
-        const img = group.create(x, y, `ped-${rng.between(0, 5)}`) as Phaser.Physics.Arcade.Image;
-        img.setDepth(DEPTH.actors);
-        const dist = rng.between(80, 260) * (rng.frac() < 0.5 ? -1 : 1);
-        const prop = w.axis === 'h' ? 'x' : 'y';
-        img.setRotation(w.axis === 'h' ? (dist > 0 ? 0 : Math.PI) : dist > 0 ? Math.PI / 2 : -Math.PI / 2);
-        this.tweens.add({
-          targets: img,
-          [prop]: (w.axis === 'h' ? x : y) + dist,
-          duration: Math.abs(dist) * 30,
-          yoyo: true,
-          repeat: -1,
-          onYoyo: () => img.setRotation(img.rotation + Math.PI),
-          onRepeat: () => img.setRotation(img.rotation + Math.PI),
-        });
-        this.peds.push({ img, axis: w.axis, dodging: false });
-      }
-    }
-    this.physics.add.overlap(this.bike.sprite, group, (_b, pedObj) => {
-      const ped = pedObj as Phaser.Physics.Arcade.Image;
-      if (this.bike.speed < 50 || this.time.now - this.lastYell < 2500) return;
-      this.lastYell = this.time.now;
-      const body = this.bike.sprite.body as Phaser.Physics.Arcade.Body;
-      body.velocity.scale(0.35);
-      Sfx.bump();
-      this.tweens.add({ targets: ped, scale: 1.4, duration: 120, yoyo: true });
-      this.yell(M01.pedestrianYells);
-    });
-  }
-
-  /** People step aside when a fast bike (or a horn) comes at them. */
-  private dodge(ped: Ped, fromX: number, fromY: number): void {
-    if (ped.dodging) return;
-    ped.dodging = true;
-    const prop = ped.axis === 'h' ? 'y' : 'x';
-    const dir = Math.sign((prop === 'y' ? ped.img.y - fromY : ped.img.x - fromX) || 1);
-    this.tweens.add({ targets: ped.img, [prop]: (ped.img as unknown as Record<string, number>)[prop] + dir * 18, duration: 180, yoyo: true, hold: 900, onComplete: () => (ped.dodging = false) });
-  }
-
-  private spawnCows(solids: Phaser.Physics.Arcade.StaticGroup): void {
-    void solids;
-    const cows = this.physics.add.group({ immovable: true, allowGravity: false });
-    for (const [x, y, axis, range] of COWS) {
-      const cow = cows.create(x, y, 'cow') as Phaser.Physics.Arcade.Image;
-      cow.setDepth(DEPTH.actors).setRotation(axis === 'h' ? 0 : Math.PI / 2);
-      (cow.body as Phaser.Physics.Arcade.Body).pushable = false;
-      cow.body?.setSize(40, 22);
-      const prop = axis === 'h' ? 'x' : 'y';
-      this.tweens.add({
-        targets: cow,
-        [prop]: (axis === 'h' ? x : y) + range,
-        duration: range * 90,
-        yoyo: true,
-        repeat: -1,
-        hold: 2500,
-        repeatDelay: 2500,
-        ease: 'Sine.easeInOut',
-        onYoyo: () => cow.setRotation(cow.rotation + Math.PI),
-        onRepeat: () => cow.setRotation(cow.rotation + Math.PI),
-      });
-    }
-    this.physics.add.collider(this.bike.sprite, cows, () => {
-      this.onCrash(false, true);
-      if (!this.cowLine) {
-        this.cowLine = true;
-        void this.say(M01.cow);
-      }
-    });
-  }
-
-  private distantHorn(x: number, y: number): void {
-    const d = Phaser.Math.Distance.Between(x, y, this.bike.sprite.x, this.bike.sprite.y);
-    if (d < 400) Sfx.horn();
-  }
-
-  /** Speak (and/or show) a random shouted line without blocking the ride. */
-  private yell(lines: Line[]): void {
+  private yell(lines: Line[], force = false): void {
+    if (!force && this.now - this.lastYell < 2.2) return;
+    this.lastYell = this.now;
     const line = resolveLine(lines[Math.floor(Math.random() * lines.length)]);
     const speak = willSpeak(line) && !this.callActive;
-    if (speak) Voice.speak(line.hi!, line.who);
+    if (speak) Voice.speak(line);
     const shown = displayText(line, speak);
-    if (shown) this.hud.toast(`"${shown}"`, 1400);
+    if (shown) this.ui.hud.toast(`"${shown}"`, 1600);
   }
 
-  private onCrash(vehicle: boolean, cow = false): void {
-    const now = this.time.now;
-    if (now - this.lastBump < 450) return;
-    this.lastBump = now;
-    const impact = this.bike.lastSpeed;
-    if (impact < 60) return;
-    this.bike.crash(impact);
+  private crash(impact: number, kind: 'wall' | 'car' | 'cow' | 'ped'): void {
+    if (this.now - this.lastHit < 0.5) return;
+    this.lastHit = this.now;
     Sfx.bump();
-    this.cameras.main.shake(140 + Math.min(impact, 400) * 0.6, Math.min(0.012, impact / 30000));
-    if (cow) Sfx.moo();
-    if (impact > 160 && now - this.lastYell > 2200) {
-      this.lastYell = now;
-      this.yell(M01.crashYells);
-      if (vehicle) {
+    this.shake = Math.min(0.6, impact / 25);
+    if (kind === 'cow') {
+      Sfx.moo();
+      if (!this.cowLine) {
+        this.cowLine = true;
+        this.yell(M01.cow, true);
+      }
+      return;
+    }
+    if (kind === 'ped') return this.yell(M01.pedestrianYells, true);
+    if (impact > 5) {
+      this.yell(M01.crashYells, true);
+      if (kind === 'car') {
         Sfx.horn();
-        this.time.delayedCall(900, () => this.yell(M01.driverYells));
+        setTimeout(() => this.yell(M01.driverYells, true), 1000);
       }
     }
   }
 
-  // ───────────────────────── Loop ─────────────────────────
-  update(_t: number, dt: number): void {
-    const bike = this.bike;
-    bike.update(dt);
-    this.traffic.update(dt);
-    const b = bike.sprite;
-    const now = this.time.now;
+  private skid(): void {
+    const m = this.skids[this.skidIdx];
+    this.skidIdx = (this.skidIdx + 1) % this.skids.length;
+    const fx = -Math.sin(this.bike.yaw);
+    const fz = -Math.cos(this.bike.yaw);
+    m.position.set(this.bike.x - fx * 0.7, 0.05, this.bike.z - fz * 0.7);
+    m.rotation.z = this.bike.yaw;
+    m.visible = true;
+  }
 
-    // Engine + screech
-    const g = bike.gear;
-    this.engine?.update(g.rpm, bike.throttle, bike.slip, bike.boosting);
+  tick(dt: number): void {
+    this.now += dt;
+    const b = this.bike;
+    const active = this.canAct() && !this.arrived;
+    if (Input.justPressed('KeyC')) this.ui.hud.toast(`Camera: ${this.chase.cycle()}`, 1000);
+    if (Input.justPressed('KeyM')) this.ui.minimap.toggleBig();
 
-    // Skid marks + drift style
-    const hardBrake = bike.braking && bike.speed > 220;
-    if (bike.slip > 0.25 || hardBrake) this.skidMark();
-    if (bike.slip > 0.45 && bike.speed > 160) {
-      this.driftTime += dt;
-      if (this.driftTime > 400) {
-        this.driftTime = 0;
-        this.addStyle(15, 'DRIFT', b.x, b.y);
-      }
-    } else this.driftTime = 0;
+    // Physics
+    const hit = b.step(
+      dt,
+      {
+        throttle: active && Input.isDown('KeyW', 'ArrowUp'),
+        brake: active && Input.isDown('KeyS', 'ArrowDown'),
+        steer: active ? Input.axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']) : 0,
+        handbrake: active && Input.isDown('Space'),
+        boost: active && Input.isDown('ShiftLeft', 'ShiftRight'),
+      },
+      this.city.collision,
+    );
+    if (hit && hit.impact > 3) {
+      b.knock(1, hit.impact > 12 ? 0.6 : 0);
+      this.crash(hit.impact, 'wall');
+    }
+    const p = { x: b.x, z: b.z };
+    const carHit = this.traffic.collide(p, 0.6);
+    if (carHit) {
+      const impact = Math.abs(b.v) + carHit.car.speed * 0.5;
+      b.x = p.x;
+      b.z = p.z;
+      b.knock(0.25, impact > 9 ? 0.7 : 0);
+      this.crash(impact, 'car');
+    }
+    if (this.cows.collide(p, 0.6)) {
+      b.x = p.x;
+      b.z = p.z;
+      b.knock(0.15, 0.4);
+      this.crash(Math.abs(b.v), 'cow');
+    }
+
+    // World
+    this.city.update(dt);
+    this.traffic.update(dt, { x: b.x, z: b.z, speed: Math.abs(b.v), radius: 0.6 });
+    const pedHit = this.peds.update(dt, b.x, b.z, Math.abs(b.v), Input.justPressed('KeyH'));
+    if (pedHit) {
+      b.knock(0.45);
+      this.crash(Math.abs(b.v), 'ped');
+    }
+    this.cows.update(dt);
+    if (Input.justPressed('KeyH')) Sfx.horn();
 
     // Hazards
-    if (now - this.lastHazard > 700) {
-      for (const [x, y] of POTHOLES) {
-        if (Phaser.Math.Distance.Between(b.x, b.y, x, y) < 18 && bike.speed > 80) {
-          this.lastHazard = now;
-          (b.body as Phaser.Physics.Arcade.Body).velocity.scale(0.6);
-          this.cameras.main.shake(200, 0.008);
+    if (this.now - this.lastHazard > 0.8) {
+      for (const ph of this.city.potholes) {
+        if (Math.hypot(b.x - ph.x, b.z - ph.z) < 1.1 && Math.abs(b.v) > 5) {
+          this.lastHazard = this.now;
+          b.knock(0.78);
+          this.bump = 0.25;
           Sfx.bump();
-          this.hud.toast('Pothole! Welcome to Delhi.', 1000);
+          this.yell(M01.pothole, true);
         }
       }
-      for (const [x, y, w, h] of BREAKERS) {
-        if (b.x > x && b.x < x + w && b.y > y && b.y < y + h && bike.speed > 140) {
-          this.lastHazard = now;
-          (b.body as Phaser.Physics.Arcade.Body).velocity.scale(0.5);
-          this.cameras.main.shake(260, 0.012);
-          Sfx.bump();
-          this.tweens.add({ targets: b, scale: 1.25, duration: 120, yoyo: true });
+      for (const br of this.city.breakers) {
+        if (Math.abs(b.x - br.x) < br.w / 2 && Math.abs(b.z - br.z) < br.d / 2 + 0.3 && Math.abs(b.v) > 3) {
+          this.lastHazard = this.now;
+          if (Math.abs(b.v) > 9) {
+            b.knock(0.55);
+            this.bump = 0.45;
+            Sfx.bump();
+          } else this.bump = 0.12;
         }
       }
     }
+    this.bump = Math.max(0, this.bump - dt * 1.6);
+    this.shake = Math.max(0, this.shake - dt * 1.5);
 
-    // Horn
-    if (Phaser.Input.Keyboard.JustDown(this.hornKey)) {
-      Sfx.horn();
-      for (const p of this.peds) if (Phaser.Math.Distance.Between(b.x, b.y, p.img.x, p.img.y) < 170) this.dodge(p, b.x, b.y);
-    }
-    // Pedestrians react to a fast bike
-    if (bike.speed > 140) {
-      for (const p of this.peds) if (Phaser.Math.Distance.Between(b.x, b.y, p.img.x, p.img.y) < 70) this.dodge(p, b.x, b.y);
-    }
-
-    this.beam.setPosition(b.x + Math.cos(bike.heading) * 26, b.y + Math.sin(bike.heading) * 26).setRotation(bike.heading);
-
-    // Camera looks ahead in the direction of travel
-    this.camOff.x = Phaser.Math.Linear(this.camOff.x, -bike.vx * 0.32, 0.05);
-    this.camOff.y = Phaser.Math.Linear(this.camOff.y, -bike.vy * 0.32, 0.05);
-    this.cameras.main.setFollowOffset(this.camOff.x, this.camOff.y);
-
-    this.drawDial();
-
-    // Navigation
-    const target = POINTS.waypoints[this.wp];
-    const ang = Phaser.Math.Angle.Between(b.x, b.y, target.x, target.y);
-    this.arrow.setPosition(b.x + Math.cos(ang) * 46, b.y + Math.sin(ang) * 46).setRotation(ang);
-    if (!this.arrived && Phaser.Math.Distance.Between(b.x, b.y, target.x, target.y) < 90) {
-      if (this.wp < POINTS.waypoints.length - 1) {
-        this.wp++;
-        this.placeMarker();
-        Sfx.blip();
-        if (this.wp === 2 && !this.called) void this.hamzaCalls();
-      } else {
-        void this.arrive();
+    // Drift style + skid marks
+    if (Math.abs(b.slip) > 0.12 && Math.abs(b.v) > 8) {
+      this.skid();
+      this.driftT += dt;
+      if (this.driftT > 0.5) {
+        this.driftT = 0;
+        this.addStyle(15, 'DRIFT');
       }
+    } else this.driftT = 0;
+    if (Input.isDown('KeyS') && b.v > 14) this.skid();
+
+    // Model
+    const m = this.model;
+    const hop = Math.abs(Math.sin(this.bump * 12)) * this.bump * 0.6;
+    m.root.position.set(b.x, hop, b.z);
+    m.root.rotation.y = b.yaw;
+    m.lean!.rotation.z = -b.lean;
+    m.fork!.rotation.y = -b.steer * (0.5 - Math.min(0.45, Math.abs(b.v) / 40));
+    for (const w of m.wheels) w.rotation.x -= (b.v * dt) / m.wheelRadius;
+
+    // Camera
+    this.chase.update(dt, b.x, b.z, b.yaw, b.v, b.lean, hop);
+    if (this.shake > 0) this.camera.position.add(new THREE.Vector3((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake));
+    this.env.follow(b.x, b.z);
+
+    // Audio + HUD
+    const g = b.gear;
+    this.engine.update(g.rpm, b.throttle01, Math.min(1, Math.abs(b.slip) * 3), b.boosting);
+    this.ui.speedo.draw(b.kmh, b.v < -0.3 ? 'R' : b.kmh < 1 ? 'N' : String(g.n), b.boostTank, b.boosting);
+    this.routeTimer -= dt;
+    if (this.routeTimer <= 0) {
+      this.routeTimer = 0.5;
+      this.updateRoute();
     }
+    this.route.update(dt);
+    this.ui.minimap.update(b.x, b.z, -b.yaw, this.routeLen);
+    (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.25 + Math.sin(this.now * 4) * 0.1;
+
+    // Story beats
+    if (!this.called && b.z < 385) void this.hamzaCalls();
+    if (!this.arrived && Math.hypot(b.x - PLACES.parking.x, b.z - PLACES.parking.z) < 3.2) void this.arrive();
   }
 
-  /** Earpiece call — the player keeps riding while subtitles play. */
   private async hamzaCalls(): Promise<void> {
     this.called = true;
     this.callActive = true;
-    const ms = M01.hamzaCall.reduce((sum, l) => sum + 900 + l.text.length * 45, 0);
-    this.phone.earpiece('Hamza', ms);
-    await this.dialogue.playAuto(M01.hamzaCall);
+    const ms = M01.hamzaCall.reduce((s, l) => s + 1200 + l.text.length * 55, 0);
+    this.ui.phone.earpiece('Hamza', ms);
+    await this.ui.dialogue.playAuto(M01.hamzaCall);
     Sfx.hangup();
     this.callActive = false;
   }
 
   private async arrive(): Promise<void> {
     this.arrived = true;
-    this.wpMarker.setVisible(false);
-    this.arrow.setVisible(false);
-    this.hud.setObjective(null);
+    this.ui.hud.setObjective(null);
+    this.ui.hud.toast(`Parked at Suraksha Insurance Co. · Style ${this.style}`);
     await this.lock(async () => {
-      (this.bike.sprite.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
-      this.hud.toast(`Parked at Suraksha Insurance Co.  ·  Style ${this.style}`);
+      await this.until(() => {
+        this.bike.v *= 0.9;
+        return Math.abs(this.bike.v) < 0.2;
+      });
+      await Engine.goTo('M01Office');
     });
-    await this.goTo('M01Office');
+  }
+
+  dispose(): void {
+    this.engine.stop();
+    super.dispose();
   }
 }

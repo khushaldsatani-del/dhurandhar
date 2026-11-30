@@ -21,7 +21,7 @@
 | 7 | V1 polish and release | Menus, saves, chapter select, audio pass, playtest | ⬜ |
 | 8+ | V2, V3, V4 | Same loop: story, screenplay, build, polish | ⬜ |
 
-**Look and feel (decided for now):** 2D top-down / ¾ view for gameplay, with illustrated comic-panel style cinematics plus music and voice for the story. It's fast to build, runs in any browser, and suits driving. It can be revisited after the vertical slice.
+**Look and feel:** full **3D** (Three.js): third-person on foot with cutaway interiors, a chase camera on vehicles (plus helmet view), a GTA-style minimap with GPS route, and procedural low-poly Delhi. Real 3D models (glTF) can replace the code-built ones later.
 
 ## 2. Gameplay systems (built once, reused in all 28 missions)
 

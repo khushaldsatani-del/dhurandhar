@@ -11,9 +11,10 @@
     "voice:export": "tsx tools/voice/export-lines.ts"
   },
   "dependencies": {
-    "phaser": "^4.2.1"
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

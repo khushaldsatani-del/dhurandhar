@@ -1,7 +1,20 @@
-import Phaser from 'phaser';
-import { gameConfig } from '@/config/gameConfig';
+import { Engine } from '@/engine/Engine';
+import { UI } from '@/ui/UI';
+import { showTitle } from '@/ui/Menus';
+import { MISSIONS, MISSION_SCENES } from '@/missions';
 
-const game = new Phaser.Game(gameConfig);
+Engine.init(document.getElementById('game')!);
+for (const [key, f] of Object.entries(MISSION_SCENES)) Engine.register(key, f);
+void UI;
 
-// Dev-only handle for automated playtests (not included in production builds).
-if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;
+function title(): void {
+  showTitle((key) => void Engine.goTo(key && Engine.has(key) ? key : MISSIONS[0].firstScene));
+}
+
+// Dev shortcut: ?scene=M01Ride jumps straight to a scene.
+const jump = new URLSearchParams(location.search).get('scene');
+if (jump && Engine.has(jump)) void Engine.goTo(jump);
+else title();
+
+// Dev-only handle for automated playtests.
+if (import.meta.env.DEV) (window as unknown as { __game: typeof Engine }).__game = Engine;

@@ -1,174 +1,222 @@
-import Phaser from 'phaser';
-import { WorldScene } from '@/core/WorldScene';
-import { Walker } from '@/systems/Walker';
-import { buildDelhiOffice } from '@/maps/delhiOffice';
+import * as THREE from 'three';
+import { Scene3D } from '@/engine/Scene3D';
+import { Engine } from '@/engine/Engine';
+import { wait } from '@/engine/Tween';
+import { buildOffice, type Office } from '@/world/office';
+import { setupEnv, type Env } from '@/world/env';
+import { Human, STYLES } from '@/world/humans';
+import { PlayerWalker, FollowCamera, Interactions, walkTo } from '@/gameplay/OnFoot';
 import { GameState } from '@/core/GameState';
 import { Sfx } from '@/core/Sfx';
-import { wait, tweenAsync } from '@/core/async';
-import { DEPTH } from '@/core/constants';
+import { mat, box } from '@/world/materials';
 import { M01, M01_PHONE } from '@/data/dialogue/v1/m01';
 
 type Step = 'findHamza' | 'claim' | 'chai' | 'done';
 
-/** Scenes 1.4 + 1.5 — Office with Hamza, claim #4471, evening chai, the envelope. */
-export class M01Office extends WorldScene {
-  private player!: Walker;
+/** Scenes 1.4 + 1.5 — the claims office with Hamza, claim #4471, evening chai, the stranger's envelope. */
+export class M01Office extends Scene3D {
+  private o!: Office;
+  private env!: Env;
+  private player!: PlayerWalker;
+  private camCtl!: FollowCamera;
+  private its!: Interactions;
+  private hamza!: Human;
+  private chaiwala!: Human;
+  private stranger!: Human;
   private step: Step = 'findHamza';
-  private hamza!: Phaser.GameObjects.Image;
-  private stranger!: Phaser.GameObjects.Image;
+  private lights: THREE.PointLight[] = [];
 
   constructor() {
     super('M01Office');
   }
 
-  create(): void {
-    this.initWorld();
-    this.step = 'findHamza';
+  enter(): void {
     this.phoneThreads = M01_PHONE;
+    this.o = buildOffice();
+    this.scene.add(this.o.group);
+    this.env = setupEnv(this.scene, 'morning', 30);
+    this.env.follow(12, 10);
+    for (const [x, z] of [
+      [5, 5],
+      [12, 5],
+      [19, 5],
+    ]) {
+      const l = new THREE.PointLight(0xf6f8ff, 5, 12, 1.5);
+      l.position.set(x, 2.8, z);
+      this.scene.add(l);
+      this.lights.push(l);
+    }
+    const p = this.o.pts;
+    this.hamza = new Human(STYLES.hamza);
+    this.hamza.sit(1.0);
+    this.hamza.root.position.set(p.hamzaSeat.x, 0.05, p.hamzaSeat.z);
+    this.scene.add(this.hamza.root);
+    this.chaiwala = new Human(STYLES.chaiwala);
+    this.chaiwala.root.position.set(p.chaiwala.x, 0.12, p.chaiwala.z);
+    this.chaiwala.root.rotation.y = Math.PI;
+    this.scene.add(this.chaiwala.root);
+    this.stranger = new Human(STYLES.stranger);
+    this.stranger.sit(0.4);
+    this.stranger.root.position.set(p.bench.x, 0.2, p.bench.z - 0.1);
+    this.stranger.root.rotation.y = Math.PI;
+    this.scene.add(this.stranger.root);
 
-    const { map, pts } = buildDelhiOffice(this);
-    this.hamza = this.add.image(pts.hamzaSeat.x, pts.hamzaSeat.y, 'hamza').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
-    this.add.image(pts.chaiwala.x, pts.chaiwala.y + 4, 'chaiwala').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
-    this.stranger = this.add.image(pts.bench.x, pts.bench.y - 18, 'stranger').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
-    // a few colleagues
-    this.add.image(185, 80, 'ped-3').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
-    this.add.image(785, 220, 'ped-1').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
-    this.add.image(185, 220, 'ped-4').setRotation(Math.PI / 2).setDepth(DEPTH.actors);
+    this.player = new PlayerWalker(STYLES.arjun, p.spawn.x, p.spawn.z, 0);
+    this.scene.add(this.player.human.root);
+    this.camCtl = new FollowCamera(this.camera, 0, 7, 8, this.o.walls);
+    this.camCtl.update(0, this.player.x, this.player.z, true);
+    this.ui.hud.setControls('WASD move · SHIFT jog · E interact · TAB phone · Q/R rotate camera');
 
-    this.player = new Walker(this, pts.spawn.x, pts.spawn.y, 'arjun', () => this.canAct());
-    this.player.sprite.setRotation(-Math.PI / 2);
-    this.physics.add.collider(this.player.sprite, map.solids);
-    this.hud.setControls('WASD / arrows: move · E: interact · TAB: phone');
-
-    this.interactions.add({
+    this.its = new Interactions(this.scene);
+    this.its.add({
       id: 'hamza',
-      x: pts.hamzaDesk.x,
-      y: pts.hamzaDesk.y,
-      radius: 70,
+      x: p.hamzaDesk.x,
+      z: p.hamzaDesk.z,
       label: 'Hamza',
+      radius: 1.8,
       enabled: () => this.step === 'findHamza',
       highlight: () => true,
       onInteract: async () => {
-        this.player.face(this.hamza.x, this.hamza.y);
+        this.player.faceTo(this.hamza.root.position.x, this.hamza.root.position.z);
         await this.say(M01.hamzaOffice);
         this.step = 'claim';
-        this.hud.setObjective('Review claim #4471 at your desk');
+        this.ui.hud.setObjective('Review claim #4471 at your desk');
       },
     });
-    this.interactions.add({
+    this.its.add({
       id: 'claim',
-      x: pts.arjunDesk.x,
-      y: pts.arjunDesk.y,
-      radius: 70,
+      x: p.arjunDesk.x,
+      z: p.arjunDesk.z,
       label: 'Your desk · Claim #4471',
+      radius: 1.6,
       enabled: () => this.step === 'claim',
       highlight: () => true,
-      onInteract: () => this.solveClaim(pts.hamzaAtStall),
+      onInteract: () => this.solveClaim(),
     });
-    this.interactions.add({
+    this.its.add({
       id: 'stall',
-      x: pts.stall.x,
-      y: pts.stall.y,
-      radius: 80,
+      x: p.stall.x,
+      z: p.stall.z,
+      y: 1.3,
       label: 'Tea stall · Chai with Hamza',
+      radius: 2,
       enabled: () => this.step === 'chai',
       highlight: () => true,
-      onInteract: () => this.teaStall(pts.stall),
+      onInteract: () => this.teaStall(),
     });
-
     void this.intro();
   }
 
   private async intro(): Promise<void> {
-    this.cine.setBlack(1);
-    await this.cine.toBlack(0, 700);
-    this.hud.setObjective('Find Hamza in the claims department');
+    this.ui.cine.setBlack(1);
+    await this.ui.cine.toBlack(0, 800);
+    this.ui.hud.setObjective('Find Hamza in the claims department');
   }
 
-  private async solveClaim(stall: Phaser.Math.Vector2): Promise<void> {
+  private async solveClaim(): Promise<void> {
     const c = M01.claim;
-    let firstTry = true;
+    let first = true;
     await this.lock(async () => {
-      await this.cine.showCard(c.title, c.body);
+      this.player.x = this.o.pts.arjunDesk.x;
+      this.player.z = this.o.pts.arjunDesk.z - 0.1;
+      this.player.yaw = 0;
+      this.player.sync();
+      await this.ui.cine.showCard(c.title, c.body);
       for (;;) {
-        const pick = await this.dialogue.ask(c.prompt, c.options);
+        const pick = await this.ui.dialogue.ask(c.prompt, c.options);
         if (pick === c.correct) break;
-        firstTry = false;
-        await this.dialogue.play(c.wrong[pick] ?? c.wrong[0]);
-        await this.cine.showCard(c.title, c.body);
+        first = false;
+        await this.ui.dialogue.play(c.wrong[pick] ?? c.wrong[0]);
+        await this.ui.cine.showCard(c.title, c.body);
       }
       Sfx.confirm();
-      GameState.setFlag('v1_m01_claim_first_try', firstTry);
-      // Hamza leans over
-      await tweenAsync(this, { targets: this.hamza, x: this.player.sprite.x - 50, y: this.player.sprite.y + 10, duration: 700 });
-      this.hamza.setRotation(0);
-      await this.dialogue.play(c.solved);
+      GameState.setFlag('v1_m01_claim_first_try', first);
+      this.hamza.stand();
+      this.hamza.root.position.y = 0;
+      await walkTo(this.hamza, [{ x: 9.8, z: 4.6 }], 1.6, (f) => this.until(f));
+      this.hamza.root.rotation.y = -Math.PI / 2;
+      await this.ui.dialogue.play(c.solved);
     });
-    await this.eveningSkip(stall);
+    await this.evening();
   }
 
-  private async eveningSkip(stall: Phaser.Math.Vector2): Promise<void> {
+  private async evening(): Promise<void> {
     await this.lock(async () => {
-      this.hud.setVisible(false);
-      await this.cine.toBlack(1, 700);
-      await this.cine.titleCard('6:40 PM', 1200);
-      this.cameras.main.setBackgroundColor('#1a1a22');
-      this.add.rectangle(0, 400, 1280, 320, 0x1a1030, 0.35).setOrigin(0).setDepth(DEPTH.overlay - 1); // dusk outside
-      await this.cine.toBlack(0, 700);
-      this.hud.setVisible(true);
-      await this.dialogue.play(M01.eveningInvite);
-      await tweenAsync(this, { targets: this.hamza, x: 645, y: 430, duration: 900 });
-      await tweenAsync(this, { targets: this.hamza, x: stall.x + 50, y: stall.y, duration: 900 });
-      this.hamza.setRotation(Math.PI);
+      this.ui.hud.setVisible(false);
+      await this.ui.cine.toBlack(1, 700);
+      await this.ui.cine.titleCard('6:40 PM', 1100);
+      this.env.set('dusk');
+      for (const l of this.o.lamps) (l.material as THREE.MeshStandardMaterial).emissiveIntensity = 2.5;
+      for (const l of this.lights) l.intensity = 7;
+      const street = new THREE.PointLight(0xffb060, 8, 14, 1.6);
+      street.position.set(5, 3.5, 15);
+      this.scene.add(street);
+      await this.ui.cine.toBlack(0, 700);
+      this.ui.hud.setVisible(true);
+      await this.ui.dialogue.play(M01.eveningInvite);
+      const sp = this.o.pts.hamzaAtStall;
+      await walkTo(this.hamza, [{ x: 12, z: 11 }, { x: 12, z: 13.5 }, { x: sp.x, z: sp.z }], 1.8, (f) => this.until(f));
+      this.hamza.root.rotation.y = Math.PI / 2;
     });
     this.step = 'chai';
-    this.hud.setObjective('Chai with Hamza at the tea stall outside');
+    this.ui.hud.setObjective('Chai with Hamza at the tea stall outside');
   }
 
-  private async teaStall(stall: Phaser.Math.Vector2): Promise<void> {
+  private async teaStall(): Promise<void> {
     this.step = 'done';
-    this.hud.setObjective(null);
+    this.ui.hud.setObjective(null);
     const t = M01.teaStall;
     await this.cutscene(async () => {
-      const p = this.player.sprite;
-      await tweenAsync(this, { targets: p, x: stall.x - 10, y: stall.y, duration: 500 });
-      p.setRotation(-Math.PI / 2);
-      await this.dialogue.play(t.order);
+      const pl = this.player;
+      pl.x = 5;
+      pl.z = 15.6;
+      pl.faceTo(5, 14);
+      this.hamza.root.position.set(6.4, 0.12, 15.7);
+      this.hamza.root.rotation.y = Math.PI / 2 + 0.3;
+      // close-up camera
+      this.camCtl.yaw = 0.5;
+      const glass1 = box(0.06, 0.1, 0.06, mat(0xc8904a), 4.7, 1.17, 14.75);
+      this.scene.add(glass1);
+      await this.ui.dialogue.play(t.order);
       Sfx.vibrate();
-      await wait(this, 500);
-      await this.dialogue.play(t.hamzaLeaves);
-      this.hamza.setRotation(0);
-      await tweenAsync(this, { targets: this.hamza, x: 1320, duration: 2200 });
-
-      // The stranger
-      await wait(this, 600);
-      this.stranger.setRotation(0);
-      await tweenAsync(this, { targets: this.stranger, x: p.x - 50, y: p.y, duration: 1600 });
-      p.setRotation(Math.PI);
-      await this.dialogue.play(t.stranger);
-      const env = this.add.rectangle(this.stranger.x + 14, this.stranger.y, 16, 11, 0xf1ead8).setStrokeStyle(1, 0x8a7a55).setDepth(DEPTH.actors + 1);
+      await wait(600);
+      this.hamza.gesture('R', 2.4);
+      await this.ui.dialogue.play(t.hamzaLeaves);
+      await walkTo(this.hamza, [{ x: 14, z: 15.5 }, { x: 24, z: 15 }], 1.5, (f) => this.until(f));
+      this.hamza.root.visible = false;
+      await wait(500);
+      this.stranger.stand();
+      this.stranger.root.position.y = 0.12;
+      await walkTo(this.stranger, [{ x: 3.4, z: 15.7 }], 1.2, (f) => this.until(f));
+      this.stranger.root.rotation.y = -Math.PI / 2;
+      pl.faceTo(3.4, 15.7);
+      await this.ui.dialogue.play(t.stranger);
+      const env = box(0.22, 0.01, 0.12, mat(0xf1ead8), 3.7, 1.1, 15.7, false);
+      this.scene.add(env);
+      this.stranger.gesture('L', 1.2);
       Sfx.sting();
-      await tweenAsync(this, { targets: env, x: p.x - 10, duration: 700 });
-      env.destroy();
-      this.hud.toast('Received: a plain envelope');
-      this.stranger.setRotation(Math.PI);
-      void tweenAsync(this, { targets: this.stranger, x: -40, y: 600, duration: 1500 });
-      await wait(this, 500);
-      await this.dialogue.play(t.strangerGone);
-
-      // Hamza returns
-      this.hamza.setRotation(Math.PI);
-      await tweenAsync(this, { targets: this.hamza, x: p.x + 50, duration: 2000 });
-      p.setRotation(0);
-      await this.dialogue.play(t.hamzaBack);
-      this.hamza.setRotation(Math.PI);
-      await wait(this, 800);
+      await wait(900);
+      this.scene.remove(env);
+      this.stranger.stand();
+      this.ui.hud.toast('Received: a plain envelope');
+      void walkTo(this.stranger, [{ x: 0, z: 18 }, { x: -18, z: 20 }], 1.7, (f) => this.until(f));
+      await wait(600);
+      await this.ui.dialogue.play(t.strangerGone);
+      this.hamza.root.visible = true;
+      this.hamza.stand();
+      await walkTo(this.hamza, [{ x: 14, z: 15.5 }, { x: 6.4, z: 15.7 }], 1.6, (f) => this.until(f));
+      this.hamza.root.rotation.y = Math.PI / 2;
+      pl.faceTo(6.4, 15.7);
+      await this.ui.dialogue.play(t.hamzaBack);
+      await wait(700);
     });
-    await this.goTo('M01Night');
+    await this.lock(() => Engine.goTo('M01Night'));
   }
 
-  update(): void {
-    this.player.update();
-    this.interactions.update(this.player.sprite.x, this.player.sprite.y);
+  tick(dt: number): void {
+    this.o.update(dt);
+    this.player.update(dt, this.camCtl.yaw, this.canAct(), this.o.collision);
+    this.camCtl.update(dt, this.player.x, this.player.z);
+    this.its.update(dt, this.player.x, this.player.z, this.canAct());
   }
 }
