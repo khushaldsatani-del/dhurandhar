@@ -4,6 +4,8 @@ import { fileURLToPath, URL } from 'node:url';
 export default defineConfig({
   base: './',
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { host: true, port: 5173 },
+  // Allow sharing through a Cloudflare quick tunnel (https://<random>.trycloudflare.com).
+  server: { host: true, port: 5173, allowedHosts: ['.trycloudflare.com'] },
+  preview: { host: true, port: 5173, allowedHosts: ['.trycloudflare.com'] },
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
 });
