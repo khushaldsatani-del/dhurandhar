@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Input } from '@/engine/Input';
 import { Tweens } from '@/engine/Tween';
 import { UI } from '@/ui/UI';
+import { PostFX } from '@/engine/PostFX';
 import type { Scene3D } from '@/engine/Scene3D';
 
 type Factory = () => Scene3D;
@@ -9,6 +10,8 @@ type Factory = () => Scene3D;
 /** Renderer, main loop and scene switching. */
 class EngineImpl {
   renderer!: THREE.WebGLRenderer;
+  private fx!: PostFX;
+  private elapsed = 0;
   current: Scene3D | null = null;
   private readonly registry = new Map<string, Factory>();
   private last = performance.now();
@@ -24,11 +27,17 @@ class EngineImpl {
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(this.renderer.domElement);
+    this.fx = new PostFX(this.renderer);
     window.addEventListener('resize', () => {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.fx.setSize(window.innerWidth, window.innerHeight);
       this.current?.resize(window.innerWidth, window.innerHeight);
     });
     this.renderer.setAnimationLoop(() => this.frame());
+  }
+
+  setBloom(on: boolean): void {
+    this.fx?.setBloom(on);
   }
 
   register(key: string, factory: Factory): void {
@@ -73,9 +82,10 @@ class EngineImpl {
     Tweens.tick(dt * 1000);
     this.overlayScreen?.update?.(dt);
     const s = this.current;
+    this.elapsed += dt;
     if (s) {
       s.update(dt);
-      this.renderer.render(s.scene, s.camera);
+      this.fx.render(s.scene, s.camera, this.elapsed);
     } else {
       this.renderer.setClearColor(0x000000);
       this.renderer.clear();

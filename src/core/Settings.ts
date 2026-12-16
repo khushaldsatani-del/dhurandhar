@@ -4,11 +4,14 @@
  */
 export type SubtitleMode = 'off' | 'en';
 export type VoiceLang = 'hi' | 'en';
+export type Graphics = 'high' | 'medium' | 'low';
 
 interface SettingsData {
   voice: boolean;
   /** Spoken dialogue language. */
   voiceLang: VoiceLang;
+  graphics: Graphics;
+  musicVolume: number;
   subtitles: SubtitleMode;
   /** 18+ language (gaali). Only possible after the age check. */
   adult: boolean;
@@ -17,7 +20,7 @@ interface SettingsData {
 }
 
 const KEY = 'op-dhurandhar-settings-v2';
-const DEFAULTS: SettingsData = { voice: true, voiceLang: 'hi', subtitles: 'en', adult: false, ageConfirmed: false, ageAsked: false };
+const DEFAULTS: SettingsData = { voice: true, voiceLang: 'hi', graphics: 'medium', musicVolume: 0.7, subtitles: 'en', adult: false, ageConfirmed: false, ageAsked: false };
 
 function load(): SettingsData {
   try {
@@ -72,6 +75,22 @@ export const Settings = {
     data.adult = !data.adult;
     persist();
     return data.adult;
+  },
+  get graphics(): Graphics {
+    return data.graphics;
+  },
+  /** Cycles High → Medium → Low. Takes effect on the next scene (or reload). */
+  cycleGraphics(): Graphics {
+    data.graphics = data.graphics === 'high' ? 'low' : data.graphics === 'medium' ? 'high' : 'medium';
+    persist();
+    return data.graphics;
+  },
+  get musicVolume(): number {
+    return data.musicVolume;
+  },
+  setMusicVolume(v: number): void {
+    data.musicVolume = Math.max(0, Math.min(1, v));
+    persist();
   },
   get voiceLang(): VoiceLang {
     return data.voiceLang;

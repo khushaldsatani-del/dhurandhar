@@ -19,7 +19,7 @@ export interface Vehicle3D {
 
 const rubber = (): THREE.Material => mat(0x111111, { r: 0.9 });
 const chrome = (): THREE.Material => mat(0xcfd3d6, { r: 0.2, m: 0.95 });
-const glass = (): THREE.Material => mat(0x1c2a36, { r: 0.08, m: 0.6 });
+const glass = (): THREE.Material => mat(0x16222c, { r: 0.04, m: 0.9 });
 
 function wheel(r: number, w: number): THREE.Group {
   const g = new THREE.Group();
@@ -42,7 +42,7 @@ export function makeBike(withRider = true, riderStyle: HumanStyle = STYLES.arjun
   const root = new THREE.Group();
   const lean = new THREE.Group();
   root.add(lean);
-  const paint = mat(color, { r: 0.35, m: 0.3 });
+  const paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.5, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 });
   const black = mat(0x1a1a1a, { r: 0.6 });
 
   const rear = wheel(0.31, 0.12);
@@ -105,7 +105,7 @@ export function makeCar(kind: CarKind, color: number): Vehicle3D {
   const L = kind === 'hatch' ? 3.7 : kind === 'suv' ? 4.5 : 4.3;
   const W = kind === 'suv' ? 1.85 : 1.7;
   const H = kind === 'suv' ? 0.85 : 0.68;
-  const paint = mat(color, { r: 0.3, m: 0.45 });
+  const paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.55, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.06 });
   const wr = kind === 'suv' ? 0.36 : 0.3;
   root.add(box(W, H, L, paint, 0, wr + H / 2 - 0.05, 0));
   const cabL = kind === 'hatch' ? L * 0.62 : L * 0.5;

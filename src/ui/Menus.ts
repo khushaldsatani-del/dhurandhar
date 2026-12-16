@@ -59,6 +59,7 @@ export function showTitle(onStart: (sceneKey: string | null) => void): void {
     { label: () => `Voice: ${Settings.voice ? 'ON' : 'OFF'}`, action: () => Settings.toggleVoice() },
     { label: () => `Dialogue language: ${Settings.voiceLangLabel()} (${Voice.clipCount} lines)`, action: () => Settings.toggleVoiceLang() },
     { label: () => `English subtitles: ${Settings.subtitleLabel()}`, action: () => Settings.cycleSubtitles() },
+    { label: () => `Graphics: ${Settings.graphics.toUpperCase()} (reload to apply)`, action: () => Settings.cycleGraphics() },
     {
       label: () => `Adult language 18+: ${Settings.ageConfirmed ? (Settings.adult ? 'ON' : 'OFF') : 'OFF (needs 18+ check)'}`,
       action: () => (Settings.ageConfirmed ? Settings.toggleAdult() : ageGate(() => {})),
