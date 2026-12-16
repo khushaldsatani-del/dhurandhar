@@ -41,6 +41,9 @@
 | Training challenges (timed, stamina) | `src/systems/` | M03 | ⬜ |
 | Combat (fictional sim) | `src/systems/` | M03 | ⬜ |
 | Chase (pursuit AI) | `src/systems/` | M07 | ⬜ |
+| Free roam (on foot + vehicles, waypoint, time of day) | `src/missions/freeroam/` | — | ✅ |
+| Radio (generated stations + Self Radio) + ambience | `src/core/Radio.ts`, `Ambience.ts` | M01 | ✅ |
+| Mission rules (timer, damage, fail/retry, chase, tail) | `src/gameplay/`, M01 scenes | M01 | ✅ |
 | Cover / suspicion meter | `src/systems/` | V2 | ⬜ |
 | Stealth | `src/systems/` | V2 | ⬜ |
 | Intel tools (camera, bug, transmit) | `src/systems/` | V2 | ⬜ |

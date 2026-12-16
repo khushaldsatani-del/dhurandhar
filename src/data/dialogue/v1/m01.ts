@@ -40,7 +40,7 @@ export const M01 = {
     ],
     mirror: [
       G('arjun', 'Not bad, Rathore. Not bad at all.', 'बुरा नहीं है, राठौड़। बिल्कुल बुरा नहीं।', 'Look at you, Rathore. Hero material. Saala, Bollywood missed out.', 'क्या लग रहा है, राठौड़। एकदम हीरो। साला, बॉलीवुड ने मिस कर दिया।'),
-      L('arjunThought', 'The hair, though… needs a plan.', 'पर ये बाल… इनका कुछ करना पड़ेगा।'),
+      L('arjunThought', 'Hair, though… total disaster.', 'बाल तो… पूरा कबाड़ा है।'),
     ],
     sink: [G('arjunThought', 'Brush, splash. Human again.', 'ब्रश, पानी के छींटे। अब जाकर इंसान बना।', 'Brush, splash. Human again. Mostly.', 'ब्रश, छींटे। अब जाकर इंसान बना। लगभग।')],
     bucket: [G('arjunThought', 'Bucket and mug. Delhi water pressure, what else.', 'बाल्टी और मग। दिल्ली का पानी, और क्या।', 'Bucket and mug. Thanks to Delhi Jal Board, those tatte.', 'बाल्टी और मग। जल बोर्ड वालों की मेहरबानी, ससुरे।')],
@@ -84,7 +84,7 @@ export const M01 = {
       'Nawab sahab has arrived. Sit. Aloo parathas. Say "not hungry" and you get the chappal.',
       'आ गए नवाब साहब। बैठ। आलू के पराठे हैं। "भूख नहीं है" बोला तो चप्पल पड़ेगी।',
     ),
-    L('arjun', 'When have I ever said that? You must be thinking of some better son.', 'मैंने कब बोला ऐसा? आप किसी और अच्छे बेटे की बात कर रही हो।'),
+    G('arjun', 'When have I ever said no to parathas? Give me two.', 'पराठों को मैंने कब मना किया? ला, दो दे।', 'When have I ever said no to parathas? Give me two. Three.', 'पराठों को कब मना किया मैंने? ला, दो दे। नहीं, तीन।'),
     G('anita', 'Hmph. Eat. And butter, I can see you hiding it.', 'हुंह। खा। और मक्खन छुपा क्यों रहा है, दिख रहा है मुझे।', 'Hmph. Eat. Don\'t hide the butter, kamine, I can see you.', 'हुंह। खा। मक्खन क्यों छुपा रहा है, कमीने, दिख रहा है मुझे।'),
     {
       prompt: L('anita', 'Coming home for dinner tonight?', 'आज रात खाने पर आएगा?'),
@@ -122,13 +122,13 @@ export const M01 = {
     G('hamza', 'You live ten minutes away!', 'तू सिर्फ़ दस मिनट दूर रहता है!', 'You live ten minutes away, lavde!', 'तू दस मिनट दूर रहता है, लौड़े!'),
     G(
       'arjun',
-      "It's Delhi, Hamza. Ten minutes is a philosophy, not a distance.",
-      'दिल्ली है, हमज़ा। दस मिनट एक फ़िलॉसफ़ी है, दूरी नहीं।',
-      "It's Delhi, Hamza. Ten minutes is a philosophy, not a distance, jhaatu.",
-      'दिल्ली है, हमज़ा। दस मिनट एक फ़िलॉसफ़ी है, दूरी नहीं, झाटू।',
+      "It's Delhi, yaar. Ten minutes here means half an hour.",
+      'दिल्ली है यार। यहाँ दस मिनट का मतलब आधा घंटा होता है।',
+      "It's Delhi, jhaatu. Ten minutes here means half an hour.",
+      'दिल्ली है, झाटू। यहाँ दस मिनट का मतलब आधा घंटा होता है।',
     ),
     G('hamza', "Bhalla's asking for you. Just fly.", 'भल्ला सर पूछ रहे हैं। उड़ के आ।', "Bhalla is going full maa-behen on you. Fly, or he'll take your gaand.", 'भल्ला तेरी माँ-बहन एक कर रहा है। उड़ के आ, वरना तेरी गांड मार लेगा।'),
-    L('arjun', 'Coming. Hang up.', 'आ रहा हूँ। रख फ़ोन।'),
+    G('arjun', "Coming. Hang up, I'm driving.", 'आ रहा हूँ। रख, गाड़ी चला रहा हूँ।', "Coming. Hang up, I'm driving, saale.", 'आ रहा हूँ। रख साले, गाड़ी चला रहा हूँ।'),
   ] satisfies Line[],
 
   pedestrianYells: [
@@ -183,7 +183,7 @@ export const M01 = {
       "Noticed? Wrote it in his little diary. Your name's in there more than his wife's. Tharki buddha.",
       'देखा? अपनी छोटी डायरी में लिख भी लिया। उसमें तेरा नाम उसकी बीवी से ज़्यादा बार है। ठरकी बुड्ढा।',
     ),
-    G('arjun', 'Let him write. One day I\'ll write a book on him.', 'लिखने दे। एक दिन मैं उस पर किताब लिखूँगा।', 'Let him write. One day I\'ll write a whole book on that gaandu.', 'लिखने दे। एक दिन उस गांडू पर पूरी किताब लिखूँगा।'),
+    G('arjun', 'Let him write. What will he do, fire me?', 'लिखने दे। क्या करेगा, निकाल देगा?', "Let him write. What'll he do, fire me? Let him try.", 'लिखने दे। क्या उखाड़ लेगा? निकाल देगा? निकाल के दिखाए।'),
     G(
       'hamza',
       "Anyway. Pinky Didi's wedding, the 14th. You're dancing.",
@@ -191,7 +191,7 @@ export const M01 = {
       "Anyway. Pinky Didi's wedding, the 14th. You're dancing, bhenchod, even if I have to drag you by the collar.",
       'ख़ैर। पिंकी दीदी की शादी, चौदह को। तू नाचेगा, बहनचोद, चाहे कॉलर पकड़ के घसीटना पड़े।',
     ),
-    L('arjun', "I don't dance.", 'मैं नहीं नाचता।'),
+    G('arjun', "I don't dance. You know that.", 'मैं नहीं नाचता। तुझे पता है।', "I don't dance, bhai. You know that.", 'मैं नहीं नाचता, भाई। तुझे पता है ना।'),
     G('hamza', 'At a Punjabi wedding nobody asks. They just pull you in.', 'पंजाबी शादी में कोई पूछता नहीं। बस खींच लेते हैं।', 'At a Punjabi wedding nobody asks, chutiye. They just pull you in.', 'पंजाबी शादी में कोई पूछता नहीं, चूतिये। बस खींच लेते हैं।'),
     G('hamza', 'Also, my five hundred rupees.', 'और हाँ, मेरे पाँच सौ रुपये।', 'Also, my five hundred rupees, bhikhari.', 'और हाँ, मेरे पाँच सौ रुपये, भिखारी।'),
     G('arjun', "Put it in Bhalla's diary.", 'भल्ला की डायरी में लिख दे।', "Write it in Bhalla's diary, lavde.", 'भल्ला की डायरी में लिख दे, लौड़े।'),

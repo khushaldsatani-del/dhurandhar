@@ -15,9 +15,14 @@ A cinematic, story-driven Indian spy-action browser game: 4 versions × 7 missio
 npm install
 npm run dev      # play in the browser at http://localhost:5173
 npm run build    # type-check + production build
+npm run preview -- --host   # serve the built game (also to other devices)
 ```
-**Controls:** WASD move · SHIFT jog · E interact · TAB phone · Q/R rotate camera · Space/Enter next line · V voice on/off · L dialogue language (Hindi/English) · T English subtitles · G adult language (18+)
-**On the bike:** W gas · S brake/reverse · A/D steer · SPACE handbrake (drift) · SHIFT boost · H horn · C camera (chase / far / helmet) · M full map
+**Controls:** WASD move · SHIFT jog · E interact · F get on/off vehicles (free roam) · TAB phone · mouse or Q/R look · Space/Enter next line · V voice on/off · L dialogue language (Hindi/English) · T English subtitles · G adult language (18+)
+**Driving:** W gas · S brake/reverse · A/D steer · SPACE handbrake (drift) · SHIFT boost · H horn · C camera (chase / far / helmet) · M map (click to set a waypoint) · Q/R change radio station · N next song · K time of day (free roam)
+
+**Modes:** *New game* plays the story (Mission 1). *Free roam Delhi* lets you go anywhere on foot, by bike or in parked cars.
+
+**Radio:** three original stations generated live in code, plus **Self Radio**: on the title screen choose *Self Radio: add your songs* and pick audio files from your computer. They stay in your browser and are never uploaded, and the game plays the hook (about 45 s) of each. Copyrighted songs are not shipped with the game.
 
 **Dev shortcuts:** `http://localhost:5173/?scene=M01Ride` jumps straight to any scene (keys: `M01Opening`, `M01Apartment`, `M01Ride`, `M01Office`, `M01Night`).
 **Automated playtest:** with `npm run dev` running, `node tools/playtest-m01.cjs` plays all of Mission 01 and saves screenshots to `tools/.shots/`.

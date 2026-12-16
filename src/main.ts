@@ -17,4 +17,4 @@ if (jump && Engine.has(jump)) void Engine.goTo(jump);
 else title();
 
 // Dev-only handle for automated playtests.
-if (import.meta.env.DEV) (window as unknown as { __game: typeof Engine }).__game = Engine;
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as unknown as { __game: typeof Engine }).__game = Engine;

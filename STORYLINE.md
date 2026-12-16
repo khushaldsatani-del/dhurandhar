@@ -112,6 +112,8 @@
 
 | Mystery | Introduced | Hints so far | Planned reveal |
 |---|---|---|---|
+| Who texted "Nice reflexes, Mr. Rathore." | M01 (chase) | Right after the chain-snatcher | M02: the agency was watching |
+| The black SUV with no number plate | M01 (tail) | The stranger left in it | TBD |
 | Who sent the envelope / night call | M01 | Agency recruiter (implied) | M02 (confirmed) |
 | Arjun's personal reason to serve | M01 (family photos) | Photos, M04 "personal cost" | TBD (V2/V3) |
 | Two passengers on the plane | M05 | Strange conversation | TBD |
@@ -132,6 +134,9 @@
 | `v1_m01_dinner` | M01 | "I'll try" / "Don't wait" | M02 ending, Maa's dinner line |
 | `v1_m01_claim_first_try` | M01 | Solved claim #4471 on the first try | M02, Vikram mentions it |
 | `v1_m01_photos_seen` | M01 | Looked at the family photos | M04, extra line about his father |
+| `v1_m01_caught_snatcher` | M01 | Caught the chain-snatcher on the Main Road | M02: Vikram: "You chased down a snatcher in rush hour traffic." The text "Nice reflexes, Mr. Rathore." came from the agency |
+| `v1_m01_saw_suv` | M01 | Tailed the stranger to a black SUV with no number plate | V1 M04/M07: the same SUV reappears |
+| `v1_m01_ride_time_left` | M01 | Seconds to spare reaching the office | Bhalla's mood line in M02 |
 | `v1_m05_mother_goodbye` | M05 | How Arjun says goodbye to Anita | Calls home in V2+ |
 | `v1_m07_market_choice` | M07 | Help / stay out / investigate the dropped bag | NPC reactions in V2 |
 | `v1_m03_training_scores` | M03 | Physical, observation, language, driving, combat results | Meera's dialogue, starting skills |

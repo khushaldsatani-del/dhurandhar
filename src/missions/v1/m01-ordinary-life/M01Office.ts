@@ -251,15 +251,15 @@ export class M01Office extends Scene3D {
     { x: 12, z: 25.5, look: true },
     { x: 3, z: 25.5, look: false },
   ];
-  private tail: { i: number; pause: number; lost: number; active: boolean } = { i: 0, pause: 0, lost: 0, active: false };
+  private tail: { i: number; pause: number; lost: number; active: boolean; grace: number } = { i: 0, pause: 0, lost: 0, active: false, grace: 0 };
   private suv: THREE.Group | null = null;
 
   private startTail(): void {
     this.stranger.root.position.set(6, 0.12, 15.6);
-    this.player.x = 4.2;
-    this.player.z = 15.4;
-    this.player.sync();
-    this.tail = { i: 0, pause: 0, lost: 0, active: true };
+    this.player.x = 0.2;
+    this.player.z = 15.0;
+    this.player.faceTo(6, 15.6);
+    this.tail = { i: 0, pause: 0, lost: 0, active: true, grace: 2 };
     if (!this.suv) {
       const car = makeCar('suv', 0x0c0c0e, false);
       car.root.position.set(0.5, 0.0, 24.8);
@@ -306,13 +306,14 @@ export class M01Office extends Scene3D {
     const d = Math.hypot(this.player.x - s.x, this.player.z - s.z);
     const T = this.tail;
     let status = 'OK';
+    T.grace = Math.max(0, T.grace - dt);
     if (T.pause > 0) {
       // he stops and looks back
       T.pause -= dt;
       this.stranger.root.rotation.y = Math.atan2(-(this.player.x - s.x), -(this.player.z - s.z));
       this.stranger.walk(0, dt);
       status = 'HE IS LOOKING BACK!';
-      if (d < 8) return void this.tailFail('He spotted you. Too close when he looked back.', true);
+      if (d < 8 && T.grace <= 0) return void this.tailFail('He spotted you. Too close when he looked back.', true);
     } else {
       const w = this.tailPath[T.i];
       const dx = w.x - s.x;
@@ -330,6 +331,7 @@ export class M01Office extends Scene3D {
         this.stranger.walk(1.35, dt);
       }
     }
+    if (T.grace > 0) return;
     if (d < 3.5) return void this.tailFail('Way too close. He knew you were there.', true);
     T.lost = d > 22 ? T.lost + dt : 0;
     if (T.lost > 3) return void this.tailFail('You lost him.', false);

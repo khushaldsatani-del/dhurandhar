@@ -11,7 +11,7 @@ export class Speedometer {
 
   show(v: boolean): void {
     this.c.classList.toggle('hidden', !v);
-    this.styleEl.classList.toggle('hidden', !v);
+    this.styleEl.classList.add('hidden');
   }
 
   setStyle(points: number): void {

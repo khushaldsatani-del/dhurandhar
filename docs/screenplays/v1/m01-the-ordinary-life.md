@@ -89,6 +89,15 @@
 
 *Bumping pedestrians gets you lines like "Arre bhai, dekh ke!" and "Oye hero, slow!"*
 
+## SCENE 1.3c — THE CHAIN-SNATCHER (mission beat)
+*On the Main Road a man on a scooter rips a purse off an aunty's shoulder.*
+**AUNTY:** Thief! Thief! He's taken my purse!
+*Objective: catch him by ramming him off his scooter before he gets more than ~110 m ahead for 5 s. The ride timer pauses during the chase.*
+**SNATCHER:** Sorry bhai, sorry! It was a mistake! / **ARJUN:** The purse. Now.
+*A text arrives from an unknown number: "Nice reflexes, Mr. Rathore." (+40 s on the clock.)*
+
+**Mission rules for the ride:** 150 s to reach the office; crashes damage the bike; a wrecked bike or running out of time means MISSION FAILED (retry).
+
 ## SCENE 1.4 — THE OFFICE
 *Claims department. Fans, files, a fridge with someone's tiffin. Bhalla sir's cabin door is shut.*
 **OBJECTIVE:** Find Hamza.
@@ -136,6 +145,16 @@
 **HAMZA:** Who was that?
 **ARJUN** *(pocketing the envelope)*: Nobody. Wrong person.
 **HAMZA** *(looking at the road, a little too long)*: …Hm. Okay. Drink your chai, it's getting cold.
+
+## SCENE 1.5b — THE TAIL (mission beat)
+*After the envelope, Arjun follows the stranger instead of letting him vanish.*
+*Rules: closer than 3.5 m, or within 8 m when he stops and looks back, means spotted; more than 22 m away for 3 s means lost. Either fails the mission (retry).*
+**STRANGER** *(if he spots you)*: Mr. Rathore. Go home.
+*He gets into a black SUV with **no number plate** and drives off.*
+**ARJUN (thinking):** Who drives around Delhi with no number plate?
+*Back at the stall:* **HAMZA:** Where did you run off to? Your chai's gone cold.
+
+**Investigation rules (1.4):** claim #4471 is now three questions (what's wrong, what happened, what goes in the report). Three wrong answers in total means MISSION FAILED.
 
 ## SCENE 1.6 — NIGHT
 **TITLE CARD:** 11:20 PM
