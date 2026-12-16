@@ -8,6 +8,7 @@ import { Human, STYLES } from '@/world/humans';
 import { PlayerWalker, FollowCamera, Interactions } from '@/gameplay/OnFoot';
 import { GameState } from '@/core/GameState';
 import { Sfx } from '@/core/Sfx';
+import { Ambience } from '@/core/Ambience';
 import { M01, M01_PHONE } from '@/data/dialogue/v1/m01';
 import type { Dialogue } from '@/systems/dialogue/types';
 
@@ -129,6 +130,7 @@ export class M01Apartment extends Scene3D {
         await this.lock(() => Engine.goTo('M01Ride'));
       },
     });
+    Ambience.set('interior', 0.6);
     void this.intro();
   }
 
@@ -190,6 +192,7 @@ export class M01Apartment extends Scene3D {
   }
 
   dispose(): void {
+    Ambience.stop();
     if (this.vibrate) clearInterval(this.vibrate);
     super.dispose();
   }

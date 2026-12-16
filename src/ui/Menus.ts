@@ -3,6 +3,7 @@ import { GameState } from '@/core/GameState';
 import { Settings } from '@/core/Settings';
 import { Sfx } from '@/core/Sfx';
 import { Voice } from '@/core/Voice';
+import { SelfRadio } from '@/core/SelfRadio';
 
 interface Item {
   label: () => string;
@@ -20,6 +21,11 @@ export function showTitle(onStart: (sceneKey: string | null) => void): void {
   el('div', 'foot', s, 'Working title · prototype · ↑↓ + ENTER · V voice · L language · T subtitles · G 18+');
 
   let modal: HTMLElement | null = null;
+  let songCount = 0;
+  void SelfRadio.list().then((l) => {
+    songCount = l.length;
+    render();
+  });
   const close = (key: string | null): void => {
     window.removeEventListener('keydown', onKey);
     Sfx.unlock();
@@ -56,6 +62,16 @@ export function showTitle(onStart: (sceneKey: string | null) => void): void {
   const items: Item[] = [
     { label: () => 'New game', action: newGame },
     ...(hasSave ? [{ label: () => 'Continue', action: () => close(GameState.checkpoint) }] : []),
+    { label: () => 'Free roam Delhi', action: () => close('FreeRoam') },
+    {
+      label: () => `Self Radio: add your songs (${songCount} saved)`,
+      action: () =>
+        void SelfRadio.pick().then(async (n) => {
+          songCount = (await SelfRadio.list()).length;
+          render();
+          if (n) Sfx.confirm();
+        }),
+    },
     { label: () => `Voice: ${Settings.voice ? 'ON' : 'OFF'}`, action: () => Settings.toggleVoice() },
     { label: () => `Dialogue language: ${Settings.voiceLangLabel()} (${Voice.clipCount} lines)`, action: () => Settings.toggleVoiceLang() },
     { label: () => `English subtitles: ${Settings.subtitleLabel()}`, action: () => Settings.cycleSubtitles() },
@@ -119,4 +135,25 @@ export function showMissionComplete(label: string, title: string, next: string, 
     };
     window.addEventListener('keydown', onKey);
   }, 2500);
+}
+
+/** GTA-style result card. Resolves when the player presses ENTER (retry / continue). */
+export function showMissionResult(kind: 'fail' | 'pass', title: string, reason: string, hint = kind === 'fail' ? 'ENTER  retry' : 'ENTER  continue'): Promise<void> {
+  if (kind === 'fail') Sfx.hangup();
+  else Sfx.sting();
+  const s = el('div', `mres ${kind}`, uiRoot());
+  el('h2', '', s, title);
+  el('p', '', s, reason);
+  el('small', '', s, hint);
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const onKey = (e: KeyboardEvent): void => {
+        if (e.code !== 'Enter') return;
+        window.removeEventListener('keydown', onKey);
+        s.remove();
+        resolve();
+      };
+      window.addEventListener('keydown', onKey);
+    }, 900);
+  });
 }

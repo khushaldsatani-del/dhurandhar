@@ -9,9 +9,12 @@ import { PlayerWalker, FollowCamera, Interactions, walkTo } from '@/gameplay/OnF
 import { GameState } from '@/core/GameState';
 import { Sfx } from '@/core/Sfx';
 import { mat, box } from '@/world/materials';
+import { makeCar } from '@/world/vehicles';
+import { showMissionResult } from '@/ui/Menus';
+import { Ambience } from '@/core/Ambience';
 import { M01, M01_PHONE } from '@/data/dialogue/v1/m01';
 
-type Step = 'findHamza' | 'claim' | 'chai' | 'done';
+type Step = 'findHamza' | 'claim' | 'chai' | 'back' | 'done';
 
 /** Scenes 1.4 + 1.5 — the claims office with Hamza, claim #4471, evening chai, the stranger's envelope. */
 export class M01Office extends Scene3D {
@@ -104,7 +107,24 @@ export class M01Office extends Scene3D {
       highlight: () => true,
       onInteract: () => this.teaStall(),
     });
+    this.its.add({
+      id: 'back',
+      x: p.stall.x,
+      z: p.stall.z,
+      y: 1.3,
+      label: 'Tea stall · Hamza',
+      radius: 2,
+      enabled: () => this.step === 'back',
+      highlight: () => true,
+      onInteract: () => this.backToHamza(),
+    });
+    Ambience.set('interior', 0.6);
     void this.intro();
+  }
+
+  dispose(): void {
+    Ambience.stop();
+    super.dispose();
   }
 
   private async intro(): Promise<void> {
@@ -113,30 +133,49 @@ export class M01Office extends Scene3D {
     this.ui.hud.setObjective('Find Hamza in the claims department');
   }
 
+  /** Three-step investigation. Three wrong answers in total = mission failed (retry). */
   private async solveClaim(): Promise<void> {
     const c = M01.claim;
-    let first = true;
-    await this.lock(async () => {
-      this.player.x = this.o.pts.arjunDesk.x;
-      this.player.z = this.o.pts.arjunDesk.z - 0.1;
-      this.player.yaw = 0;
-      this.player.sync();
-      await this.ui.cine.showCard(c.title, c.body);
-      for (;;) {
-        const pick = await this.ui.dialogue.ask(c.prompt, c.options);
-        if (pick === c.correct) break;
-        first = false;
-        await this.ui.dialogue.play(c.wrong[pick] ?? c.wrong[0]);
+    let mistakes = 0;
+    let passed = false;
+    while (!passed) {
+      mistakes = 0;
+      passed = await this.lock(async () => {
+        this.player.x = this.o.pts.arjunDesk.x;
+        this.player.z = this.o.pts.arjunDesk.z - 0.1;
+        this.player.yaw = 0;
+        this.player.sync();
+        this.ui.hud.setObjective('Investigate claim #4471 (3 wrong calls and Bhalla takes the file)', true);
+        const stages = [{ prompt: c.prompt, options: c.options, correct: c.correct }, ...M01.claimStages];
         await this.ui.cine.showCard(c.title, c.body);
-      }
+        for (let i = 0; i < stages.length; i++) {
+          const st = stages[i];
+          for (;;) {
+            this.ui.hud.mission(null, 1 - mistakes / 3, `MISTAKES LEFT: ${3 - mistakes}`);
+            const pick = await this.ui.dialogue.ask(st.prompt, st.options);
+            if (pick === st.correct) break;
+            mistakes++;
+            this.ui.hud.mission(null, 1 - mistakes / 3, `MISTAKES LEFT: ${3 - mistakes}`);
+            if (mistakes >= 3) return false;
+            await this.ui.dialogue.play(i === 0 ? (c.wrong[pick] ?? c.wrong[0]) : M01.claimWrong);
+            if (i === 0) await this.ui.cine.showCard(c.title, c.body);
+          }
+        }
+        return true;
+      });
+      this.ui.hud.mission(null, null);
+      if (!passed) await this.lock(() => showMissionResult('fail', 'MISSION FAILED', 'Too many wild guesses. Bhalla took the file away from you.'));
+    }
+    await this.lock(async () => {
       Sfx.confirm();
-      GameState.setFlag('v1_m01_claim_first_try', first);
+      GameState.setFlag('v1_m01_claim_first_try', mistakes === 0);
       this.hamza.stand();
       this.hamza.root.position.y = 0;
       await walkTo(this.hamza, [{ x: 9.8, z: 4.6 }], 1.6, (f) => this.until(f));
       this.hamza.root.rotation.y = -Math.PI / 2;
       await this.ui.dialogue.play(c.solved);
     });
+    await this.lock(() => showMissionResult('pass', 'CASE CRACKED', mistakes === 0 ? 'Not a single wrong call.' : `${mistakes} wrong call${mistakes > 1 ? 's' : ''}, but you got there.`));
     await this.evening();
   }
 
@@ -173,10 +212,8 @@ export class M01Office extends Scene3D {
       pl.faceTo(5, 14);
       this.hamza.root.position.set(6.4, 0.12, 15.7);
       this.hamza.root.rotation.y = Math.PI / 2 + 0.3;
-      // close-up camera
       this.camCtl.yaw = 0.5;
-      const glass1 = box(0.06, 0.1, 0.06, mat(0xc8904a), 4.7, 1.17, 14.75);
-      this.scene.add(glass1);
+      this.scene.add(box(0.06, 0.1, 0.06, mat(0xc8904a), 4.7, 1.17, 14.75));
       await this.ui.dialogue.play(t.order);
       Sfx.vibrate();
       await wait(600);
@@ -199,22 +236,128 @@ export class M01Office extends Scene3D {
       this.scene.remove(env);
       this.stranger.stand();
       this.ui.hud.toast('Received: a plain envelope');
-      void walkTo(this.stranger, [{ x: 0, z: 18 }, { x: -18, z: 20 }], 1.7, (f) => this.until(f));
-      await wait(600);
+      await walkTo(this.stranger, [{ x: 6, z: 15.6 }], 1.3, (f) => this.until(f));
       await this.ui.dialogue.play(t.strangerGone);
+      await this.ui.dialogue.play(M01.tail.start);
+    });
+    this.startTail();
+  }
+
+  // ───────────── Tail mission: follow the stranger without being seen ─────────────
+  private readonly tailPath = [
+    { x: 14, z: 15.6, look: true },
+    { x: 26, z: 15.6, look: true },
+    { x: 26, z: 25.5, look: true },
+    { x: 12, z: 25.5, look: true },
+    { x: 3, z: 25.5, look: false },
+  ];
+  private tail: { i: number; pause: number; lost: number; active: boolean } = { i: 0, pause: 0, lost: 0, active: false };
+  private suv: THREE.Group | null = null;
+
+  private startTail(): void {
+    this.stranger.root.position.set(6, 0.12, 15.6);
+    this.player.x = 4.2;
+    this.player.z = 15.4;
+    this.player.sync();
+    this.tail = { i: 0, pause: 0, lost: 0, active: true };
+    if (!this.suv) {
+      const car = makeCar('suv', 0x0c0c0e, false);
+      car.root.position.set(0.5, 0.0, 24.8);
+      car.root.rotation.y = Math.PI / 2;
+      this.scene.add(car.root);
+      this.suv = car.root;
+    }
+    this.ui.hud.setObjective('Follow the stranger. Not too close, and don\'t lose him.');
+  }
+
+  private async tailFail(reason: string, spotted: boolean): Promise<void> {
+    this.tail.active = false;
+    await this.lock(async () => {
+      if (spotted) {
+        this.stranger.root.rotation.y = Math.atan2(-(this.player.x - this.stranger.root.position.x), -(this.player.z - this.stranger.root.position.z));
+        await this.ui.dialogue.play(M01.tail.spotted);
+      }
+      await showMissionResult('fail', 'MISSION FAILED', reason);
+    });
+    this.startTail();
+  }
+
+  private async tailDone(): Promise<void> {
+    this.tail.active = false;
+    this.ui.hud.setObjective(null);
+    await this.cutscene(async () => {
+      this.stranger.root.visible = false;
+      Sfx.horn();
+      const car = this.suv!;
+      await this.until((dt) => {
+        car.position.x -= dt * 9;
+        return car.position.x < -30;
+      });
+      await this.ui.dialogue.play(M01.tail.end);
+    });
+    GameState.setFlag('v1_m01_saw_suv', true);
+    await this.lock(() => showMissionResult('pass', 'TARGET LOST IN TRAFFIC', 'A black SUV with no number plate. Remember it.'));
+    this.step = 'back';
+    this.ui.hud.setObjective('Go back to the tea stall');
+  }
+
+  private updateTail(dt: number): void {
+    const s = this.stranger.root.position;
+    const d = Math.hypot(this.player.x - s.x, this.player.z - s.z);
+    const T = this.tail;
+    let status = 'OK';
+    if (T.pause > 0) {
+      // he stops and looks back
+      T.pause -= dt;
+      this.stranger.root.rotation.y = Math.atan2(-(this.player.x - s.x), -(this.player.z - s.z));
+      this.stranger.walk(0, dt);
+      status = 'HE IS LOOKING BACK!';
+      if (d < 8) return void this.tailFail('He spotted you. Too close when he looked back.', true);
+    } else {
+      const w = this.tailPath[T.i];
+      const dx = w.x - s.x;
+      const dz = w.z - s.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.2) {
+        if (w.look) T.pause = 2.2;
+        T.i++;
+        if (T.i >= this.tailPath.length) return void this.tailDone();
+      } else {
+        const step = Math.min(dist, 1.35 * dt);
+        s.x += (dx / dist) * step;
+        s.z += (dz / dist) * step;
+        this.stranger.root.rotation.y = Math.atan2(-dx, -dz);
+        this.stranger.walk(1.35, dt);
+      }
+    }
+    if (d < 3.5) return void this.tailFail('Way too close. He knew you were there.', true);
+    T.lost = d > 22 ? T.lost + dt : 0;
+    if (T.lost > 3) return void this.tailFail('You lost him.', false);
+    const tag = d > 16 ? 'TOO FAR' : d < 6 ? 'TOO CLOSE' : status;
+    this.ui.hud.setObjective(`Follow the stranger. Not too close, and don't lose him.\nDistance ${Math.round(d)} m · ${tag}`, true);
+  }
+
+  private async backToHamza(): Promise<void> {
+    this.step = 'done';
+    this.ui.hud.setObjective(null);
+    await this.cutscene(async () => {
+      this.player.x = 5;
+      this.player.z = 15.6;
+      this.player.faceTo(6.4, 15.7);
       this.hamza.root.visible = true;
       this.hamza.stand();
-      await walkTo(this.hamza, [{ x: 14, z: 15.5 }, { x: 6.4, z: 15.7 }], 1.6, (f) => this.until(f));
+      this.hamza.root.position.set(6.4, 0.12, 15.7);
       this.hamza.root.rotation.y = Math.PI / 2;
-      pl.faceTo(6.4, 15.7);
-      await this.ui.dialogue.play(t.hamzaBack);
-      await wait(700);
+      await this.ui.dialogue.play(M01.tail.hamzaWhere);
+      await this.ui.dialogue.play(M01.teaStall.hamzaBack);
+      await wait(600);
     });
     await this.lock(() => Engine.goTo('M01Night'));
   }
 
   tick(dt: number): void {
     this.o.update(dt);
+    if (this.tail.active && this.canAct()) this.updateTail(dt);
     this.player.update(dt, this.camCtl.yaw, this.canAct(), this.o.collision);
     this.camCtl.update(dt, this.player.x, this.player.z);
     this.its.update(dt, this.player.x, this.player.z, this.canAct());

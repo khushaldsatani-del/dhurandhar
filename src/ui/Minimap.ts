@@ -30,14 +30,26 @@ export class Minimap {
   areas: { x: number; z: number; w: number; d: number; color: string }[] = [];
   route: { x: number; z: number }[] = [];
   blips: MapBlip[] = [];
+  /** Called with world x/z when the player clicks the full-screen map (set a waypoint). */
+  onPick?: (x: number, z: number) => void;
+  private bigXf = { s: 1, ox: 0, oz: 0 };
   worldW = 800;
   worldH = 500;
   scale = 1.6; // px per metre on the minimap
 
   constructor() {
-    el('div', 'k', this.big, 'M  close map');
+    el('div', 'k', this.big, 'M  close map · click to set a waypoint');
     this.canvas.width = 460;
     this.canvas.height = 460;
+    this.big.classList.add('click');
+    this.bigCanvas.addEventListener('click', (e) => {
+      const r = this.bigCanvas.getBoundingClientRect();
+      const px = ((e.clientX - r.left) / r.width) * this.bigCanvas.width;
+      const py = ((e.clientY - r.top) / r.height) * this.bigCanvas.height;
+      const x = (px - this.bigXf.ox) / this.bigXf.s;
+      const z = (py - this.bigXf.oz) / this.bigXf.s;
+      this.onPick?.(x, z);
+    });
   }
 
   show(v: boolean): void {
@@ -150,7 +162,8 @@ export class Minimap {
       const s = Math.min(bc.width / (this.worldW + 40), bc.height / (this.worldH + 40));
       b.fillStyle = '#2c302a';
       b.fillRect(0, 0, bc.width, bc.height);
-      b.translate((bc.width - this.worldW * s) / 2, (bc.height - this.worldH * s) / 2);
+      this.bigXf = { s, ox: (bc.width - this.worldW * s) / 2, oz: (bc.height - this.worldH * s) / 2 };
+      b.translate(this.bigXf.ox, this.bigXf.oz);
       b.scale(s, s);
       this.drawWorld(b, s);
       b.translate(px, pz);

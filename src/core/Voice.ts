@@ -20,6 +20,7 @@ const PROFILES: Partial<Record<SpeakerId, Profile>> = {
   anita: { gender: 'f', pitch: 1.05, rate: 0.95 },
   tv: { gender: 'f', pitch: 1, rate: 1.15 },
   passerbyF: { gender: 'f', pitch: 1.1, rate: 1.15 },
+  aunty: { gender: 'f', pitch: 1.15, rate: 1.2 },
   hamza: { gender: 'm', pitch: 1.15, rate: 1.12 },
   caller: { gender: 'm', pitch: 0.6, rate: 0.82 },
   stranger: { gender: 'm', pitch: 0.75, rate: 0.85 },

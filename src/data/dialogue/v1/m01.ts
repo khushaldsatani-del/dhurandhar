@@ -159,6 +159,20 @@ export const M01 = {
   cow: [L('arjun', 'Gau mata, a little to the side, please. Office hai.', 'गौ माता, थोड़ा साइड प्लीज़। ऑफ़िस है।')] satisfies Line[],
   pothole: [G('arjunThought', 'Pothole. Welcome to Delhi.', 'गड्ढा। दिल्ली में आपका स्वागत है।', 'Pothole. MCD ki maa ki—', 'गड्ढा। एमसीडी की माँ की—')] satisfies Line[],
 
+  // ── Mission beats (GTA-style objectives) ──
+  snatch: [
+    G('aunty', "Thief! Thief! He's taken my purse!", 'चोर! चोर! मेरा पर्स ले गया!', 'Thief! Haraamzaade took my purse! Somebody catch him!', 'चोर! हरामज़ादा मेरा पर्स ले गया! पकड़ो उसे!'),
+    G('arjun', 'Oh, come on…', 'अरे यार…', 'Oh, bhenchod. Not today.', 'अरे बहनचोद। आज नहीं।'),
+  ] satisfies Line[],
+  snatchClose: [G('arjunThought', 'Closer. Knock him off the scooter.', 'और पास। स्कूटर से गिरा दे इसे।', 'Closer. Ram the madarchod off his scooter.', 'और पास। ठोक दे इस मादरचोद को।')] satisfies Line[],
+  caught: [
+    G('snatcher', 'Sorry bhai, sorry! It was a mistake!', 'सॉरी भाई, सॉरी! ग़लती हो गई!', "Bhai, forgive me! I swear on my mother, last time!", 'भाई माफ़ कर दे! माँ क़सम, आख़िरी बार!'),
+    G('arjun', 'The purse. Now.', 'पर्स। अभी।', 'The purse. Now, bhosdike.', 'पर्स दे। अभी, भोसड़ीके।'),
+    G('snatcher', '(hands it over and runs) Take it, take it!', 'ले लो, ले लो!', '(hands it over and runs) Take it, take it, bas!', 'ले लो, ले लो, बस!'),
+    G('arjunThought', "Let him go. I'm late enough already.", 'जाने दे। वैसे ही लेट हूँ।', "Let him go. Bhalla's going to kill me anyway.", 'जाने दे। भल्ला वैसे ही मेरी लेने वाला है।'),
+  ] satisfies Dialogue,
+  observed: [L('arjunThought', '…Who sends a message like that?', '…ऐसा मैसेज कौन भेजता है?')] satisfies Line[],
+
   hamzaOffice: [
     G('hamza', 'Mr. Arjun Rathore, arriving at 10:05 like a VIP.', 'आइए अर्जुन राठौड़ जी, दस बजकर पाँच मिनट, बिल्कुल वीआईपी की तरह।', 'Mr. Arjun Rathore, 10:05, like a VIP chutiya.', 'आइए अर्जुन राठौड़ साहब, दस बजकर पाँच, बिल्कुल वीआईपी चूतिये की तरह।'),
     G('arjun', 'Did Bhalla sir notice?', 'भल्ला सर ने देखा?', 'Did Bhalla notice?', 'भल्ला ने देखा?'),
@@ -215,6 +229,28 @@ export const M01 = {
     ],
   },
 
+  claimStages: [
+    {
+      prompt: L('arjunThought', 'So what actually happened to the scooter?', 'तो स्कूटर के साथ असल में हुआ क्या?'),
+      options: [
+        { text: 'A real thief, with a duplicate key.', hi: 'असली चोर था, डुप्लीकेट चाबी से।' },
+        { text: 'He sold it and bought an electric one.', hi: 'उसने बेच दिया और इलेक्ट्रिक ले लिया।' },
+        { text: 'The garage was never locked.', hi: 'गैराज कभी बंद ही नहीं था।' },
+      ],
+      correct: 1,
+    },
+    {
+      prompt: L('arjunThought', 'And what goes in the report?', 'और रिपोर्ट में क्या लिखूँ?'),
+      options: [
+        { text: 'Approve it. Pay him sixty thousand.', hi: 'पास कर दो। साठ हज़ार दे दो।' },
+        { text: 'Hold it. Ask the RTO for sale records.', hi: 'रोक दो। आरटीओ से बिक्री का रिकॉर्ड मँगाओ।' },
+        { text: 'Call the police on him right now.', hi: 'अभी पुलिस बुला लो।' },
+      ],
+      correct: 1,
+    },
+  ],
+  claimWrong: [G('arjunThought', "No… that's a guess, not proof.", 'नहीं… ये अंदाज़ा है, सबूत नहीं।', "No… that's a guess, chutiye, not proof.", 'नहीं… ये अंदाज़ा है, चूतिये, सबूत नहीं।')] satisfies Line[],
+
   eveningInvite: [G('hamza', 'Chai? My treat. Meaning, your treat.', 'चाय? मेरी तरफ़ से। मतलब… तेरी तरफ़ से।', 'Chai? My treat. Meaning your treat, kanjoos.', 'चाय? मेरी तरफ़ से। मतलब तेरी तरफ़ से, कंजूस।')] satisfies Dialogue,
 
   teaStall: {
@@ -235,6 +271,16 @@ export const M01 = {
       L('arjun', '(pocketing the envelope) Nobody. Wrong person.', 'कोई नहीं। ग़लत आदमी।'),
       L('hamza', "(watching the road a little too long) …Hm. Okay. Drink your chai, it's getting cold.", 'हम्म। ठीक है। चाय पी, ठंडी हो रही है।'),
     ],
+  },
+
+  tail: {
+    start: [G('arjunThought', "No. Not this time. Let's see where you go.", 'नहीं। इस बार नहीं। देखते हैं तू जाता कहाँ है।', "No. Not this time, bhenchod. Let's see where you go.", 'नहीं। इस बार नहीं, बहनचोद। देखते हैं तू जाता कहाँ है।')] satisfies Line[],
+    spotted: [L('stranger', 'Mr. Rathore. Go home.', 'मिस्टर राठौड़। घर जाइए।')] satisfies Line[],
+    end: [
+      L('arjunThought', 'A black SUV. No number plate.', 'काली एसयूवी। कोई नंबर प्लेट नहीं।'),
+      G('arjunThought', 'Who drives around Delhi with no number plate?', 'दिल्ली में बिना नंबर प्लेट कौन घूमता है?', 'Who the hell drives around Delhi with no number plate?', 'दिल्ली में बिना नंबर प्लेट कौन घूमता है, बहनचोद?'),
+    ] satisfies Line[],
+    hamzaWhere: [G('hamza', "Where did you run off to? Your chai's gone cold.", 'कहाँ भाग गया था? तेरी चाय ठंडी हो गई।', "Where the hell did you disappear, chutiye? Your chai's gone cold.", 'कहाँ मर गया था, चूतिये? तेरी चाय ठंडी हो गई।')] satisfies Line[],
   },
 
   night: {

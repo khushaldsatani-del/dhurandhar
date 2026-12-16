@@ -4,7 +4,7 @@ import { Engine } from '@/engine/Engine';
 import { Settings } from '@/core/Settings';
 import { Tex } from '@/world/textures';
 
-export type TimeOfDay = 'dawn' | 'morning' | 'noon' | 'dusk' | 'night' | 'interior';
+export type TimeOfDay = 'dawn' | 'morning' | 'noon' | 'dusk' | 'night' | 'citynight' | 'interior';
 
 interface Preset {
   /** Sun elevation / azimuth in degrees (Sky shader + light direction). */
@@ -33,6 +33,7 @@ const PRESETS: Record<TimeOfDay, Preset> = {
   noon: { elev: 62, azim: 170, turbidity: 6, rayleigh: 1.2, clouds: 0.25, fog: 0xaaa8a0, fogNear: 120, fogFar: 750, sun: 0xffffff, sunI: 2.4, hemiSky: 0xcfe0f5, hemiGround: 0x6a5a48, hemiI: 0.5, envI: 0.12, exposure: 0.45 },
   dusk: { elev: 3, azim: 250, turbidity: 10, rayleigh: 3.5, clouds: 0.45, fog: 0x8a6a5c, fogNear: 70, fogFar: 560, sun: 0xff9050, sunI: 1.7, hemiSky: 0x8a80b0, hemiGround: 0x4a3a30, hemiI: 0.45, envI: 0.12, exposure: 0.6 },
   night: { elev: -12, azim: 250, turbidity: 2, rayleigh: 0.5, clouds: 0, fog: 0x0b1020, fogNear: 40, fogFar: 320, sun: 0x9ab0ff, sunI: 0.7, hemiSky: 0x3a4a75, hemiGround: 0x15151f, hemiI: 1.1, envI: 0.3, exposure: 1.25, gradient: ['#02040a', '#0a1430', '#1e2640'] },
+  citynight: { elev: -12, azim: 250, turbidity: 2, rayleigh: 0.5, clouds: 0, fog: 0x1a1a2a, fogNear: 50, fogFar: 380, sun: 0xb0c0ff, sunI: 0.9, hemiSky: 0x5a6a95, hemiGround: 0x3a2a20, hemiI: 1.6, envI: 0.35, exposure: 1.3, gradient: ['#05070f', '#14203f', '#3a3048'] },
   interior: { elev: 40, azim: 140, turbidity: 5, rayleigh: 1.4, clouds: 0.25, fog: 0xb0aaa0, fogNear: 60, fogFar: 400, sun: 0xfff2dc, sunI: 2.0, hemiSky: 0xfff4e6, hemiGround: 0x8a7a68, hemiI: 0.8, envI: 0.12, exposure: 0.62 },
 };
 

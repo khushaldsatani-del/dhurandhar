@@ -10,6 +10,26 @@ export interface BikeInput {
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 
+/** Handling of one vehicle type. */
+export interface VehicleSpec {
+  kind: 'bike' | 'car';
+  wheelbase: number;
+  radius: number;
+  top: number; // m/s
+  boostTop: number;
+  accel: number;
+  boostAccel: number;
+  brake: number;
+  steerLow: number; // max steer angle (rad) at walking pace
+  steerHigh: number; // … at top speed
+  lean: boolean;
+  /** Gear-change speeds in km/h (engine sound + HUD). */
+  gears: number[];
+}
+
+export const BIKE: VehicleSpec = { kind: 'bike', wheelbase: 1.35, radius: 0.55, top: 30.5, boostTop: 37.5, accel: 5.4, boostAccel: 8, brake: 9.5, steerLow: 0.54, steerHigh: 0.045, lean: true, gears: [22, 42, 62, 84, 110, 140] };
+export const CAR: VehicleSpec = { kind: 'car', wheelbase: 2.6, radius: 1.05, top: 42, boostTop: 50, accel: 4.4, boostAccel: 7, brake: 10.5, steerLow: 0.62, steerHigh: 0.07, lean: false, gears: [30, 55, 85, 115, 150, 185] };
+
 /**
  * Motorcycle dynamics using a kinematic bicycle model (what real bikes do):
  *   yaw rate = speed / wheelbase × tan(steer angle)
@@ -19,6 +39,7 @@ const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(
  * Units: metres, seconds, radians. yaw = THREE rotation.y (forward = (-sin yaw, -cos yaw)).
  */
 export class BikePhysics {
+  /** Alias kept for readability in car code. */
   x: number;
   z: number;
   yaw: number;
@@ -32,15 +53,19 @@ export class BikePhysics {
   throttle01 = 0;
   stunned = 0;
 
-  readonly wheelbase = 1.35;
-  readonly radius = 0.55;
-  readonly top = 30.5; // ≈ 110 km/h
-  readonly boostTop = 37.5; // ≈ 135 km/h
+  readonly wheelbase: number;
+  readonly radius: number;
+  readonly top: number;
+  readonly boostTop: number;
 
-  constructor(x: number, z: number, yaw: number) {
+  constructor(x: number, z: number, yaw: number, readonly spec: VehicleSpec = BIKE) {
     this.x = x;
     this.z = z;
     this.yaw = yaw;
+    this.wheelbase = spec.wheelbase;
+    this.radius = spec.radius;
+    this.top = spec.top;
+    this.boostTop = spec.boostTop;
   }
 
   get kmh(): number {
@@ -49,7 +74,7 @@ export class BikePhysics {
 
   get gear(): { n: number; rpm: number } {
     const kmh = this.kmh;
-    const tops = [22, 42, 62, 84, 110, 140];
+    const tops = this.spec.gears;
     let n = 0;
     while (n < tops.length - 1 && kmh > tops[n]) n++;
     const lo = n === 0 ? 0 : tops[n - 1];
@@ -67,7 +92,7 @@ export class BikePhysics {
 
     const spd = Math.abs(this.v);
     const k = Math.pow(clamp(spd / 30, 0, 1), 0.6);
-    const maxSteer = 0.54 * (1 - k) + 0.045 * k;
+    const maxSteer = this.spec.steerLow * (1 - k) + this.spec.steerHigh * k;
     const delta = this.steer * maxSteer;
     let yawRate = (this.v / this.wheelbase) * Math.tan(delta);
     const drifting = inp.handbrake && spd > 7 && !stunned;
@@ -81,9 +106,9 @@ export class BikePhysics {
     const top = this.boosting ? this.boostTop : this.top;
     let a = 0;
     this.throttle01 += ((inp.throttle && !stunned ? 1 : 0) - this.throttle01) * Math.min(1, dt * 6);
-    if (inp.throttle && !stunned && this.v >= -0.5) a += (this.boosting ? 8 : 5.4) * Math.max(0, 1 - (this.v / top) ** 2);
+    if (inp.throttle && !stunned && this.v >= -0.5) a += (this.boosting ? this.spec.boostAccel : this.spec.accel) * Math.max(0, 1 - (this.v / top) ** 2);
     if (inp.brake && !stunned) {
-      if (this.v > 0.4) a -= 9.5;
+      if (this.v > 0.4) a -= this.spec.brake;
       else a -= this.v > -2.5 ? 2.5 : 0; // slow reverse
     }
     if (!inp.throttle && !inp.brake) a -= Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, 0.7 + 0.011 * this.v * this.v);
@@ -99,7 +124,7 @@ export class BikePhysics {
     this.z += -Math.cos(dirYaw) * this.v * dt;
 
     // Lean from physics (centripetal), smoothed
-    const leanTarget = clamp(Math.atan((this.v * yawRate) / 9.81), -0.8, 0.8);
+    const leanTarget = this.spec.lean ? clamp(Math.atan((this.v * yawRate) / 9.81), -0.8, 0.8) : clamp((this.v * yawRate) / 9.81, -0.4, 0.4) * 0.12; // cars: slight body roll
     this.lean += (leanTarget - this.lean) * Math.min(1, dt * 7);
 
     // Walls / buildings
@@ -125,3 +150,5 @@ export class BikePhysics {
     if (stunSeconds) this.stunned = stunSeconds;
   }
 }
+
+export { BikePhysics as VehiclePhysics };

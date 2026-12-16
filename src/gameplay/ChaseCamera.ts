@@ -17,7 +17,8 @@ export class ChaseCamera {
     return this.mode;
   }
 
-  update(dt: number, x: number, z: number, yaw: number, speed: number, lean: number, bump = 0): void {
+  /** size: 1 = bike, ~1.6 = car (camera sits further back and higher). */
+  update(dt: number, x: number, z: number, yaw: number, speed: number, lean: number, bump = 0, size = 1): void {
     if (!this.initialised) {
       this.camYaw = yaw;
       this.initialised = true;
@@ -31,7 +32,8 @@ export class ChaseCamera {
     const sp = Math.abs(speed);
 
     if (this.mode === 'helmet') {
-      this.cam.position.set(x + fx * 0.15 + Math.cos(this.camYaw) * Math.sin(lean) * 1.4, 1.55 * Math.cos(lean) + bump, z + fz * 0.15 - Math.sin(this.camYaw) * Math.sin(lean) * 1.4);
+      const side = size > 1.2 ? 0.4 : 0; // cars: Indian right-hand-drive seat
+      this.cam.position.set(x + fx * 0.15 + Math.cos(this.camYaw) * (Math.sin(lean) * 1.4 + side), (size > 1.2 ? 1.25 : 1.55 * Math.cos(lean)) + bump, z + fz * 0.15 - Math.sin(this.camYaw) * (Math.sin(lean) * 1.4 + side));
       this.look.set(x + fx * 20, 1.3, z + fz * 20);
       this.cam.up.set(Math.cos(this.camYaw) * Math.sin(lean) * 0.6, 1, -Math.sin(this.camYaw) * Math.sin(lean) * 0.6).normalize();
       this.cam.lookAt(this.look);
@@ -41,8 +43,8 @@ export class ChaseCamera {
     }
     this.cam.up.set(0, 1, 0);
     const far = this.mode === 'far';
-    const dist = (far ? 8.5 : 4.6) + sp * (far ? 0.12 : 0.07);
-    const height = (far ? 3.4 : 1.9) + sp * 0.02;
+    const dist = ((far ? 8.5 : 4.6) + sp * (far ? 0.12 : 0.07)) * size;
+    const height = ((far ? 3.4 : 1.9) + sp * 0.02) * (0.7 + size * 0.3);
     const desired = new THREE.Vector3(x - fx * dist, height + bump * 0.5, z - fz * dist);
     this.cam.position.lerp(desired, 1 - Math.exp(-dt * 10));
     this.look.set(x + fx * 5, 1.1 + bump * 0.5, z + fz * 5);

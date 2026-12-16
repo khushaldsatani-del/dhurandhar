@@ -100,7 +100,7 @@ export function makeScooter(r: () => number): Vehicle3D {
 
 type CarKind = 'hatch' | 'sedan' | 'suv' | 'taxi';
 
-export function makeCar(kind: CarKind, color: number): Vehicle3D {
+export function makeCar(kind: CarKind, color: number, plates = true): Vehicle3D {
   const root = new THREE.Group();
   const L = kind === 'hatch' ? 3.7 : kind === 'suv' ? 4.5 : 4.3;
   const W = kind === 'suv' ? 1.85 : 1.7;
@@ -130,11 +130,10 @@ export function makeCar(kind: CarKind, color: number): Vehicle3D {
   const pf = plate(`DL ${Math.floor(1 + Math.random() * 13)}C ${String(Math.floor(Math.random() * 9999)).padStart(4, '0')}`);
   pf.position.set(0, wr + 0.2, -L / 2 - 0.07);
   pf.rotation.y = Math.PI;
-  root.add(pf);
   const pr = pf.clone();
   pr.position.z = L / 2 + 0.07;
   pr.rotation.y = 0;
-  root.add(pr);
+  if (plates) root.add(pf, pr);
   const wheels: THREE.Object3D[] = [];
   for (const [x, z] of [
     [-W / 2, -L * 0.32],

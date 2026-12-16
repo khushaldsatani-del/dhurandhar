@@ -7,6 +7,7 @@ import { setupEnv } from '@/world/env';
 import { STYLES } from '@/world/humans';
 import { PlayerWalker, FollowCamera, Interactions } from '@/gameplay/OnFoot';
 import { Sfx } from '@/core/Sfx';
+import { Ambience } from '@/core/Ambience';
 import { showMissionComplete } from '@/ui/Menus';
 import { M01, M01_PHONE } from '@/data/dialogue/v1/m01';
 
@@ -58,6 +59,7 @@ export class M01Night extends Scene3D {
       },
     });
     this.its.add({ id: 'door', x: p.frontDoor.x, z: p.frontDoor.z, label: 'Front door', onInteract: () => this.say(M01.objects.doorNight) });
+    Ambience.set('night', 0.6);
     void this.intro();
   }
 
@@ -103,5 +105,10 @@ export class M01Night extends Scene3D {
     this.player.update(dt, this.camCtl.yaw, this.canAct(), this.apt.collision);
     this.camCtl.update(dt, this.player.x, this.player.z);
     this.its.update(dt, this.player.x, this.player.z, this.canAct());
+  }
+
+  dispose(): void {
+    Ambience.stop();
+    super.dispose();
   }
 }

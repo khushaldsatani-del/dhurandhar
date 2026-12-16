@@ -189,6 +189,8 @@ export interface City {
   potholes: { x: number; z: number }[];
   breakers: { x: number; z: number; w: number; d: number }[];
   update(dt: number): void;
+  /** Street lamps, shop signs and lit windows on/off (night). */
+  setLights(on: boolean): void;
 }
 
 function rng(seed: number): () => number {
@@ -349,6 +351,7 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
     mapAreas.push({ x, z, w, d, color: '#55584f' });
   }
 
+  let shopsRef: THREE.Mesh | null = null;
   // ── Buildings (merged facades, vertex-tinted)
   const facadeGeo: [THREE.BufferGeometry[], THREE.BufferGeometry[]] = [[], []];
   const shopGeo: THREE.BufferGeometry[] = [];
@@ -438,9 +441,9 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
     group.add(m);
   }
   if (shopGeo.length) {
-    const shops = new THREE.Mesh(mergeGeometries(shopGeo), new THREE.MeshStandardMaterial({ map: Tex.shopfront(), roughness: 0.8, side: THREE.DoubleSide, emissive: opts.lightsOn ? 0x553311 : 0x000000, emissiveMap: opts.lightsOn ? Tex.shopfront() : null }));
-    shops.receiveShadow = true;
-    group.add(shops);
+    shopsRef = new THREE.Mesh(mergeGeometries(shopGeo), new THREE.MeshStandardMaterial({ map: Tex.shopfront(), roughness: 0.8, side: THREE.DoubleSide, emissive: opts.lightsOn ? 0x553311 : 0x000000, emissiveMap: opts.lightsOn ? Tex.shopfront() : null }));
+    shopsRef.receiveShadow = true;
+    group.add(shopsRef);
   }
   const roofs = new THREE.Mesh(mergeGeometries(roofGeo), new THREE.MeshStandardMaterial({ map: Tex.roof(), roughness: 1 }));
   roofs.castShadow = true;
@@ -707,6 +710,16 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
     mapAreas,
     potholes,
     breakers,
+    setLights(on) {
+      const lm = lampMesh.material as THREE.MeshStandardMaterial;
+      lm.emissiveIntensity = on ? 3 : 0.15;
+      if (shopsRef) {
+        const sm = shopsRef.material as THREE.MeshStandardMaterial;
+        sm.emissive.set(on ? 0x8a6a40 : 0x000000);
+        sm.emissiveMap = on ? sm.map : null;
+        sm.needsUpdate = true;
+      }
+    },
     update(dt) {
       for (const s of signals) {
         s.t += dt;

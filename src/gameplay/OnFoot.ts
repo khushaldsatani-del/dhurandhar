@@ -197,3 +197,57 @@ export async function walkTo(h: Human, path: { x: number; z: number }[], speed =
     });
   }
 }
+
+/**
+ * GTA-style third-person camera for walking around the city: behind the shoulder,
+ * mouse look (click the game to capture the mouse, ESC releases it), Q/R also rotate.
+ */
+export class ThirdPersonCamera {
+  yaw: number;
+  pitch = 0.28;
+  private readonly look = new THREE.Vector3();
+  private readonly onMove: (e: MouseEvent) => void;
+  private readonly onClick: () => void;
+
+  constructor(
+    private readonly cam: THREE.PerspectiveCamera,
+    private readonly dom: HTMLElement,
+    yaw = 0,
+  ) {
+    this.yaw = yaw;
+    cam.fov = 62;
+    cam.updateProjectionMatrix();
+    this.onMove = (e) => {
+      if (document.pointerLockElement !== this.dom) return;
+      this.yaw -= e.movementX * 0.0025;
+      this.pitch = THREE.MathUtils.clamp(this.pitch + e.movementY * 0.002, -0.25, 1.1);
+    };
+    this.onClick = () => {
+      if (document.pointerLockElement !== this.dom) void this.dom.requestPointerLock?.();
+    };
+    window.addEventListener('mousemove', this.onMove);
+    dom.addEventListener('click', this.onClick);
+  }
+
+  update(dt: number, x: number, z: number, snap = false): void {
+    if (Input.isDown('KeyQ')) this.yaw += dt * 1.8;
+    if (Input.isDown('KeyR')) this.yaw -= dt * 1.8;
+    const dist = 4.2;
+    const want = new THREE.Vector3(x + Math.sin(this.yaw) * Math.cos(this.pitch) * dist + Math.cos(this.yaw) * 0.45, 1.55 + Math.sin(this.pitch) * dist, z + Math.cos(this.yaw) * Math.cos(this.pitch) * dist - Math.sin(this.yaw) * 0.45);
+    if (snap) this.cam.position.copy(want);
+    else this.cam.position.lerp(want, 1 - Math.exp(-dt * 14));
+    this.look.set(x + Math.cos(this.yaw) * 0.45, 1.45, z - Math.sin(this.yaw) * 0.45);
+    this.cam.up.set(0, 1, 0);
+    this.cam.lookAt(this.look);
+    if (this.cam.fov !== 62) {
+      this.cam.fov = 62;
+      this.cam.updateProjectionMatrix();
+    }
+  }
+
+  dispose(): void {
+    window.removeEventListener('mousemove', this.onMove);
+    this.dom.removeEventListener('click', this.onClick);
+    if (document.pointerLockElement === this.dom) document.exitPointerLock?.();
+  }
+}

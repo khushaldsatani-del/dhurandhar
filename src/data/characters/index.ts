@@ -18,6 +18,8 @@ export const SPEAKERS = {
   tv: { name: 'TV Anchor', color: '#7fb3e0', portrait: 'tv' },
   chaiwala: { name: 'Chaiwala', color: '#c7a27a', portrait: 'chaiwala' },
   passerby: { name: 'Passer-by', color: '#b0b0b0', portrait: 'passerby' },
+  snatcher: { name: 'Snatcher', color: '#c07a50', portrait: 'passerby' },
+  aunty: { name: 'Aunty', color: '#d0b0c0', portrait: 'passerbyF' },
   passerbyF: { name: 'Passer-by', color: '#d0b0c0', portrait: 'passerbyF' },
   vo: { name: '', color: '#ffffff', italic: true },
   note: { name: '', color: '#ffffff', italic: true },

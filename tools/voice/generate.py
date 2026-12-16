@@ -31,6 +31,8 @@ CAST = {
         'chaiwala':     ('rohan', None, 0.90, 1.10, 1.0),
         'passerby':     ('pratham', None, 0.85, 1.05, 1.0),
         'passerbyF':    ('priyamvada', None, 0.85, 1.08, 1.0),
+        'aunty':        ('priyamvada', None, 0.80, 1.12, 1.0),
+        'snatcher':     ('rohan', None, 0.82, 1.15, 1.0),
         'vo':           ('pratham', None, 1.15, 0.92, 1.0),
     },
     'en': {
@@ -44,6 +46,8 @@ CAST = {
         'chaiwala':     ('l2arctic', L2['ASI'], 0.95, 1.10, 1.0),
         'passerby':     ('l2arctic', L2['RRBI'], 0.88, 1.06, 1.0),
         'passerbyF':    ('l2arctic', L2['TNI'], 0.88, 1.06, 1.0),
+        'aunty':        ('l2arctic', L2['SVBI'], 0.82, 1.10, 1.0),
+        'snatcher':     ('l2arctic', L2['ASI'], 0.85, 1.14, 1.0),
         'vo':           ('l2arctic', L2['RRBI'], 1.12, 0.90, 1.0),
     },
 }
