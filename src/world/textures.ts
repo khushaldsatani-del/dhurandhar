@@ -35,6 +35,28 @@ function noise(g: CanvasRenderingContext2D, r: () => number, w: number, h: numbe
 }
 
 export const Tex = {
+  /** Woven cloth: fine light weave on white so it tints with the material colour. */
+  fabric(): THREE.CanvasTexture {
+    const t = make('fabric', 128, 128, (g, r) => {
+      g.fillStyle = '#f4f4f4';
+      g.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 128; y += 2) {
+        g.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.03})`;
+        g.fillRect(0, y, 128, 1);
+      }
+      for (let x = 0; x < 128; x += 2) {
+        g.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.03})`;
+        g.fillRect(x, 0, 1, 128);
+      }
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${0.05 + r() * 0.06})`;
+        g.fillRect(r() * 128, r() * 128, 1 + r() * 3, 1);
+      }
+    });
+    t.repeat.set(3, 3);
+    return t;
+  },
+
   asphalt(): THREE.CanvasTexture {
     return make('asphalt', 256, 256, (g, r) => {
       noise(g, r, 256, 256, [62, 63, 66], 22, 9000);

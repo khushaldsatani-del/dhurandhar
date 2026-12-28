@@ -133,39 +133,39 @@ export class M01Office extends Scene3D {
     this.ui.hud.setObjective('Find Hamza in the claims department');
   }
 
-  /** Three-step investigation. Three wrong answers in total = mission failed (retry). */
+  /**
+   * Three-step investigation. Wrong calls cost nothing but pride: after two misses on a
+   * question the right answer is marked as a hint, so nobody gets stuck here.
+   */
   private async solveClaim(): Promise<void> {
     const c = M01.claim;
     let mistakes = 0;
-    let passed = false;
-    while (!passed) {
-      mistakes = 0;
-      passed = await this.lock(async () => {
-        this.player.x = this.o.pts.arjunDesk.x;
-        this.player.z = this.o.pts.arjunDesk.z - 0.1;
-        this.player.yaw = 0;
-        this.player.sync();
-        this.ui.hud.setObjective('Investigate claim #4471 (3 wrong calls and Bhalla takes the file)', true);
-        const stages = [{ prompt: c.prompt, options: c.options, correct: c.correct }, ...M01.claimStages];
-        await this.ui.cine.showCard(c.title, c.body);
-        for (let i = 0; i < stages.length; i++) {
-          const st = stages[i];
-          for (;;) {
-            this.ui.hud.mission(null, 1 - mistakes / 3, `MISTAKES LEFT: ${3 - mistakes}`);
-            const pick = await this.ui.dialogue.ask(st.prompt, st.options);
-            if (pick === st.correct) break;
-            mistakes++;
-            this.ui.hud.mission(null, 1 - mistakes / 3, `MISTAKES LEFT: ${3 - mistakes}`);
-            if (mistakes >= 3) return false;
-            await this.ui.dialogue.play(i === 0 ? (c.wrong[pick] ?? c.wrong[0]) : M01.claimWrong);
-            if (i === 0) await this.ui.cine.showCard(c.title, c.body);
+    await this.lock(async () => {
+      this.player.x = this.o.pts.arjunDesk.x;
+      this.player.z = this.o.pts.arjunDesk.z - 0.1;
+      this.player.yaw = 0;
+      this.player.sync();
+      this.ui.hud.setObjective('Investigate claim #4471. Read the file, then make the call.', true);
+      const stages = [{ prompt: c.prompt, options: c.options, correct: c.correct }, ...M01.claimStages];
+      await this.ui.cine.showCard(c.title, c.body);
+      for (let i = 0; i < stages.length; i++) {
+        const st = stages[i];
+        let missesHere = 0;
+        for (;;) {
+          this.ui.hud.setObjective(`Investigate claim #4471 · question ${i + 1} of ${stages.length}`, true);
+          const opts = missesHere >= 2 ? st.options.map((o, k) => (k === st.correct ? { ...o, text: `${o.text}  ← (Hamza taps this one)`, hi: o.hi ? `${o.hi}  ← (हमज़ा इशारा करता है)` : undefined } : o)) : st.options;
+          const pick = await this.ui.dialogue.ask(st.prompt, opts);
+          if (pick === st.correct) {
+            Sfx.confirm();
+            break;
           }
+          mistakes++;
+          missesHere++;
+          await this.ui.dialogue.play(i === 0 ? (c.wrong[pick] ?? c.wrong[0]) : M01.claimWrong);
+          if (i === 0) await this.ui.cine.showCard(c.title, c.body);
         }
-        return true;
-      });
-      this.ui.hud.mission(null, null);
-      if (!passed) await this.lock(() => showMissionResult('fail', 'MISSION FAILED', 'Too many wild guesses. Bhalla took the file away from you.'));
-    }
+      }
+    });
     await this.lock(async () => {
       Sfx.confirm();
       GameState.setFlag('v1_m01_claim_first_try', mistakes === 0);
@@ -277,9 +277,28 @@ export class M01Office extends Scene3D {
         this.stranger.root.rotation.y = Math.atan2(-(this.player.x - this.stranger.root.position.x), -(this.player.z - this.stranger.root.position.z));
         await this.ui.dialogue.play(M01.tail.spotted);
       }
-      await showMissionResult('fail', 'MISSION FAILED', reason);
+      this.ui.hud.toast(`${reason} Try again from the last corner.`, 2600);
+      await this.ui.cine.toBlack(1, 450);
+      this.resumeTail();
+      await this.ui.cine.toBlack(0, 450);
     });
-    this.startTail();
+  }
+
+  /** Restart the tail from the last corner he reached, not from the very beginning. */
+  private resumeTail(): void {
+    const T = this.tail;
+    const back = Math.max(0, T.i - 1);
+    const from = back === 0 ? { x: 6, z: 15.6 } : this.tailPath[back - 1];
+    const to = this.tailPath[back];
+    this.stranger.root.position.set(from.x, 0.12, from.z);
+    const dx = to.x - from.x;
+    const dz = to.z - from.z;
+    const l = Math.hypot(dx, dz) || 1;
+    this.player.x = from.x - (dx / l) * 9;
+    this.player.z = from.z - (dz / l) * 9;
+    this.player.faceTo(from.x, from.z);
+    this.player.sync();
+    this.tail = { i: back, pause: 0, lost: 0, active: true, grace: 2.5 };
   }
 
   private async tailDone(): Promise<void> {
@@ -312,15 +331,15 @@ export class M01Office extends Scene3D {
       T.pause -= dt;
       this.stranger.root.rotation.y = Math.atan2(-(this.player.x - s.x), -(this.player.z - s.z));
       this.stranger.walk(0, dt);
-      status = 'HE IS LOOKING BACK!';
-      if (d < 8 && T.grace <= 0) return void this.tailFail('He spotted you. Too close when he looked back.', true);
+      status = 'HE IS LOOKING BACK — STAY BACK!';
+      if (d < 5.5 && T.grace <= 0) return void this.tailFail('He spotted you when he looked back.', true);
     } else {
       const w = this.tailPath[T.i];
       const dx = w.x - s.x;
       const dz = w.z - s.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 0.2) {
-        if (w.look) T.pause = 2.2;
+        if (w.look) T.pause = 1.8;
         T.i++;
         if (T.i >= this.tailPath.length) return void this.tailDone();
       } else {
@@ -332,10 +351,10 @@ export class M01Office extends Scene3D {
       }
     }
     if (T.grace > 0) return;
-    if (d < 3.5) return void this.tailFail('Way too close. He knew you were there.', true);
-    T.lost = d > 22 ? T.lost + dt : 0;
-    if (T.lost > 3) return void this.tailFail('You lost him.', false);
-    const tag = d > 16 ? 'TOO FAR' : d < 6 ? 'TOO CLOSE' : status;
+    if (d < 2.5) return void this.tailFail('Way too close. He knew you were there.', true);
+    T.lost = d > 28 ? T.lost + dt : 0;
+    if (T.lost > 6) return void this.tailFail('You lost him.', false);
+    const tag = d > 20 ? 'TOO FAR — CATCH UP' : d < 6 ? 'TOO CLOSE' : status;
     this.ui.hud.setObjective(`Follow the stranger. Not too close, and don't lose him.\nDistance ${Math.round(d)} m · ${tag}`, true);
   }
 

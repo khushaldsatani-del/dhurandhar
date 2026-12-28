@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { Settings } from '@/core/Settings';
 
 /** Cinematic grade: contrast, saturation, warm/teal split, vignette, a little film grain. */
@@ -44,11 +45,15 @@ export class PostFX {
   private renderPass: RenderPass | null = null;
   private grade: ShaderPass | null = null;
   private bloom: UnrealBloomPass | null = null;
+  /** Ambient occlusion (contact shadows in corners, under cars, between buildings). High only. */
+  private gtao: GTAOPass | null = null;
+  private readonly useAO: boolean;
 
   constructor(private readonly renderer: THREE.WebGLRenderer) {
     const q = Settings.graphics;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, q === 'high' ? 2 : q === 'medium' ? 1.25 : 1));
     renderer.shadowMap.type = q === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    this.useAO = q === 'high';
     if (q === 'low') return;
     const size = renderer.getDrawingBufferSize(new THREE.Vector2());
     const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: q === 'high' ? 4 : 2 });
@@ -70,6 +75,24 @@ export class PostFX {
 
   setSize(w: number, h: number): void {
     this.composer?.setSize(w, h);
+    this.gtao?.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+  }
+
+  /** GTAO is bound to one scene + camera, so rebuild it when the scene changes. */
+  private ensureAO(scene: THREE.Scene, camera: THREE.Camera): void {
+    if (!this.useAO || !this.composer) return;
+    if (this.gtao && this.gtao.scene === scene && this.gtao.camera === camera) return;
+    if (this.gtao) {
+      this.composer.removePass(this.gtao);
+      this.gtao.dispose();
+    }
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    const ao = new GTAOPass(scene, camera, size.x, size.y);
+    ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1.5, scale: 1.2, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+    ao.blendIntensity = 0.9;
+    this.composer.insertPass(ao, 1);
+    this.gtao = ao;
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera, time: number): void {
@@ -79,6 +102,7 @@ export class PostFX {
     }
     this.renderPass.scene = scene;
     this.renderPass.camera = camera;
+    this.ensureAO(scene, camera);
     if (this.grade) this.grade.uniforms.uTime.value = time % 100;
     this.composer.render();
   }

@@ -92,11 +92,11 @@
 ## SCENE 1.3c — THE CHAIN-SNATCHER (mission beat)
 *On the Main Road a man on a scooter rips a purse off an aunty's shoulder.*
 **AUNTY:** Thief! Thief! He's taken my purse!
-*Objective: catch him by ramming him off his scooter before he gets more than ~110 m ahead for 5 s. The ride timer pauses during the chase.*
+*Objective: catch him by ramming him off his scooter. If he gets more than ~150 m ahead for 8 s he escapes, and the story simply continues (flag `v1_m01_snatcher_escaped`). The ride timer pauses during the chase.*
 **SNATCHER:** Sorry bhai, sorry! It was a mistake! / **ARJUN:** The purse. Now.
 *A text arrives from an unknown number: "Nice reflexes, Mr. Rathore." (+40 s on the clock.)*
 
-**Mission rules for the ride:** 150 s to reach the office; crashes damage the bike; a wrecked bike or running out of time means MISSION FAILED (retry).
+**Mission rules for the ride:** 210 s to beat Bhalla to the office. Running late is a story consequence (flag `v1_m01_late`), not a game over. Crashes damage the bike; a wreck fades out and respawns you at the last auto-checkpoint (saved every 15 s of clean riding).
 
 ## SCENE 1.4 — THE OFFICE
 *Claims department. Fans, files, a fridge with someone's tiffin. Bhalla sir's cabin door is shut.*
@@ -148,13 +148,13 @@
 
 ## SCENE 1.5b — THE TAIL (mission beat)
 *After the envelope, Arjun follows the stranger instead of letting him vanish.*
-*Rules: closer than 3.5 m, or within 8 m when he stops and looks back, means spotted; more than 22 m away for 3 s means lost. Either fails the mission (retry).*
+*Rules: closer than 2.5 m, or within 5.5 m when he stops and looks back, means spotted; more than 28 m away for 6 s means lost. Either one restarts the tail from the last corner he reached, not from the start.*
 **STRANGER** *(if he spots you)*: Mr. Rathore. Go home.
 *He gets into a black SUV with **no number plate** and drives off.*
 **ARJUN (thinking):** Who drives around Delhi with no number plate?
 *Back at the stall:* **HAMZA:** Where did you run off to? Your chai's gone cold.
 
-**Investigation rules (1.4):** claim #4471 is now three questions (what's wrong, what happened, what goes in the report). Three wrong answers in total means MISSION FAILED.
+**Investigation rules (1.4):** claim #4471 is now three questions (what's wrong, what happened, what goes in the report). Wrong calls cost nothing but pride: after two misses on one question, Hamza taps the right answer as a hint. No fail state.
 
 ## SCENE 1.6 — NIGHT
 **TITLE CARD:** 11:20 PM

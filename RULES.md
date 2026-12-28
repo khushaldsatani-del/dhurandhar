@@ -106,7 +106,7 @@ If a new idea breaks a rule, either change the idea or change the rule here firs
 ## 9c. Adult language (18+)
 - The game has an **18+ adult-language mode** (Hindi gaali). It is asked once (age check) on the first new game and can be toggled with `G`.
 - Every gaali line is written with `G(...)`: a **clean version and an 18+ version**. Clean mode must always work.
-- Target: about 60% of conversational lines have an 18+ version. Suspense beats (stranger, mystery caller) and emotional beats (Papa's photo) stay clean on purpose.
+- Target: about 25% of conversational lines have an 18+ version (lowered from 60% after playtest feedback: too much felt forced). Mothers do not swear; gaali comes mostly from Hamza, angry drivers and Arjun under stress. Suspense beats (stranger, mystery caller) and emotional beats (Papa's photo) stay clean on purpose.
 - Gaali is for comedy and anger between characters. **Never** use communal, caste, religious, regional or national slurs, nothing aimed at Pakistanis or Muslims as a people, and no sexual violence.
 - Maa swears "mom-style" only (haraamkhor, nalayak, ullu ke patthe). Hamza, street people and villains swear the hardest.
 

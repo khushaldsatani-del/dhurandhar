@@ -357,6 +357,41 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
   const shopGeo: THREE.BufferGeometry[] = [];
   const roofGeo: THREE.BufferGeometry[] = [];
   const tanks: THREE.Matrix4[] = [];
+  // 3D facade detail (instanced): window sunshades, AC units, shop awnings
+  const chajja: { m: THREE.Matrix4; c: THREE.Color }[] = [];
+  const acs: THREE.Matrix4[] = [];
+  const awnings: { m: THREE.Matrix4; c: THREE.Color }[] = [];
+  const AWNING = [0xc0392b, 0x2e86c1, 0xf1c40f, 0x27ae60, 0xe67e22, 0x8e44ad, 0xecf0f1];
+  const placeDetail = (f: 'px' | 'nx' | 'pz' | 'nz', fx: number, fz: number, fw: number, floors: number, y0: number, color: THREE.Color, shop: boolean): void => {
+    const rot = { pz: 0, nz: Math.PI, px: Math.PI / 2, nx: -Math.PI / 2 }[f];
+    const nx = Math.sin(rot);
+    const nz = Math.cos(rot);
+    const tx = Math.cos(rot);
+    const tz = -Math.sin(rot);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rot, 0));
+    const shade = color.clone().multiplyScalar(0.78);
+    for (let fl = 0; fl < floors; fl++) {
+      const y = y0 + fl * 3.2 + 2.85;
+      chajja.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(fx + nx * 0.28, y, fz + nz * 0.28), q, new THREE.Vector3(fw * 0.96, 0.12, 0.56)), c: shade });
+      const bays = Math.max(1, Math.floor(fw / 3.2));
+      for (let b = 0; b < bays; b++) {
+        if (r() > 0.22) continue;
+        const along = (b + 0.5) * (fw / bays) - fw / 2 + 1.0;
+        acs.push(new THREE.Matrix4().compose(new THREE.Vector3(fx + tx * along + nx * 0.25, y0 + fl * 3.2 + 1.0, fz + tz * along + nz * 0.25), q, new THREE.Vector3(0.85, 0.55, 0.45)));
+      }
+    }
+    if (shop) {
+      const segs = Math.max(1, Math.floor(fw / 4.5));
+      for (let k = 0; k < segs; k++) {
+        const along = (k + 0.5) * (fw / segs) - fw / 2;
+        const e = new THREE.Euler(0.38, rot, 0, 'YXZ');
+        awnings.push({
+          m: new THREE.Matrix4().compose(new THREE.Vector3(fx + tx * along + nx * 0.75, 3.05, fz + tz * along + nz * 0.75), new THREE.Quaternion().setFromEuler(e), new THREE.Vector3(fw / segs - 0.25, 0.06, 1.6)),
+          c: new THREE.Color(AWNING[Math.floor(r() * AWNING.length)]),
+        });
+      }
+    }
+  };
   const blocked = (x: number, z: number, w: number, d: number): boolean => {
     const minX = x - w / 2;
     const maxX = x + w / 2;
@@ -416,15 +451,23 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
       for (const [f, fx, fz, fw] of faces) {
         if (shopFaces.has(f)) {
           facadeGeo[style].push(facadeQuad(fx, fz, fw, h - 3.2, f, color, floors - 1, 3.2));
+          if (style === 0) placeDetail(f, fx, fz, fw, floors - 1, 3.2, color, true);
+          else placeDetail(f, fx, fz, fw, 0, 3.2, color, true);
           const sg = new THREE.PlaneGeometry(fw, 3.2);
           const uv = sg.attributes.uv as THREE.BufferAttribute;
           for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) * fw) / 14);
           sg.rotateY({ pz: 0, nz: Math.PI, px: Math.PI / 2, nx: -Math.PI / 2 }[f]);
           sg.translate(fx, 1.6, fz);
           shopGeo.push(sg);
-        } else facadeGeo[style].push(facadeQuad(fx, fz, fw, h, f, color, floors));
+        } else {
+          facadeGeo[style].push(facadeQuad(fx, fz, fw, h, f, color, floors));
+          if (style === 0) placeDetail(f, fx, fz, fw, floors, 0, color, false);
+        }
       }
       roofGeo.push(uvBox(w, 0.5, d, x, h + 0.25, z, 4));
+      // parapet walls round the roof
+      roofGeo.push(uvBox(w, 0.9, 0.2, x, h + 0.95, z + d / 2 - 0.1, 4), uvBox(w, 0.9, 0.2, x, h + 0.95, z - d / 2 + 0.1, 4));
+      roofGeo.push(uvBox(0.2, 0.9, d, x + w / 2 - 0.1, h + 0.95, z, 4), uvBox(0.2, 0.9, d, x - w / 2 + 0.1, h + 0.95, z, 4));
       if (r() < 0.75) {
         const m = new THREE.Matrix4().makeTranslation(x + (r() - 0.5) * w * 0.5, h + 1.2, z + (r() - 0.5) * d * 0.5);
         tanks.push(m);
@@ -449,6 +492,33 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
   roofs.castShadow = true;
   roofs.receiveShadow = true;
   group.add(roofs);
+  const inst = (geo: THREE.BufferGeometry, m: THREE.Material, list: { m: THREE.Matrix4; c?: THREE.Color }[], cast = true): void => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(geo, m, list.length);
+    list.forEach((it, i) => {
+      im.setMatrixAt(i, it.m);
+      if (it.c) im.setColorAt(i, it.c);
+    });
+    im.castShadow = cast;
+    im.receiveShadow = true;
+    group.add(im);
+  };
+  inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }), chajja);
+  inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, side: THREE.DoubleSide }), awnings);
+  {
+    // AC outdoor unit: casing + darker fan grille
+    const g1 = new THREE.BoxGeometry(1, 1, 1);
+    const g2 = new THREE.CylinderGeometry(0.32, 0.32, 0.02, 16).rotateX(Math.PI / 2).translate(-0.15, 0, 0.51);
+    const acGeo = mergeGeometries([g1.toNonIndexed(), g2.toNonIndexed()].map((g) => {
+      g.deleteAttribute('uv');
+      return g;
+    }));
+    const cols: number[] = [];
+    const n1 = g1.toNonIndexed().attributes.position.count;
+    for (let i = 0; i < acGeo.attributes.position.count; i++) cols.push(...(i < n1 ? [0.86, 0.86, 0.84] : [0.25, 0.26, 0.28]));
+    acGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    inst(acGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }), acs.map((m) => ({ m })));
+  }
   const tankMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.75, 0.75, 1.5, 12), mat(0x1a1a1a, { r: 0.6 }), tanks.length);
   tanks.forEach((m, i) => tankMesh.setMatrixAt(i, m));
   tankMesh.castShadow = true;
@@ -460,6 +530,17 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
   const poles: THREE.Matrix4[] = [];
   const lamps: THREE.Vector3[] = [];
   const sidewalks: SidewalkPath[] = [];
+  const wire: number[] = []; // sagging overhead cables between poles (line segments)
+  const span = (ax: number, az: number, bx: number, bz: number, h: number, sag: number): void => {
+    const N = 10;
+    for (let i = 0; i < N; i++) {
+      const t0 = i / N;
+      const t1 = (i + 1) / N;
+      const y0 = h - sag * 4 * t0 * (1 - t0);
+      const y1 = h - sag * 4 * t1 * (1 - t1);
+      wire.push(ax + (bx - ax) * t0, y0, az + (bz - az) * t0, ax + (bx - ax) * t1, y1, az + (bz - az) * t1);
+    }
+  };
   for (const e of EDGES) {
     const a = node(e.a);
     const b = node(e.b);
@@ -468,6 +549,7 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
     const ux = (b.x - a.x) / len;
     const uz = (b.z - a.z) / len;
     for (const side of [-1, 1]) {
+      let lastPole: { x: number; z: number } | null = null;
       const off = side * (e.width / 2 + e.sidewalk * 0.55);
       const px = horiz ? 0 : off;
       const pz = horiz ? off : 0;
@@ -488,6 +570,12 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
           col.add({ minX: x - 0.3, maxX: x + 0.3, minZ: z - 0.3, maxZ: z + 0.3, tag: 'tree' });
         } else if (e.lanes > 1 || e.name === 'North Avenue' || e.name === 'Office Road') {
           poles.push(new THREE.Matrix4().makeTranslation(x, 4, z));
+          if (lastPole) {
+            span(lastPole.x, lastPole.z, x, z, 7.4, 0.9 + r() * 0.5);
+            span(lastPole.x, lastPole.z, x, z, 6.9, 1.1 + r() * 0.6);
+            if (r() < 0.3) span(lastPole.x, lastPole.z, x, z, 6.4, 1.5 + r() * 0.8);
+          }
+          lastPole = { x, z };
           lamps.push(new THREE.Vector3(x - (horiz ? 0 : side * 1.6), 7.8, z - (horiz ? side * 1.6 : 0)));
           col.add({ minX: x - 0.15, maxX: x + 0.15, minZ: z - 0.15, maxZ: z + 0.15, tag: 'pole' });
         }
@@ -509,6 +597,11 @@ export function buildDelhiCity(opts: { lightsOn?: boolean } = {}): City {
   const lampMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.18, 0.9), mat(0xfff2c0, { e: 0xffd890, ei: opts.lightsOn ? 2.2 : 0.15 }), lamps.length);
   lamps.forEach((p, i) => lampMesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)));
   group.add(trunkMesh, crownMesh, poleMesh, lampMesh);
+  if (wire.length) {
+    const wg = new THREE.BufferGeometry();
+    wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
+    group.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.85 })));
+  }
 
   // ── Delhi Metro viaduct along the main road (north side)
   const viaZ = 345;

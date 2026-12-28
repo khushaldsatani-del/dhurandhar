@@ -143,21 +143,23 @@ export class RouteLine {
     c.width = 64;
     c.height = 64;
     const g = c.getContext('2d')!;
-    g.fillStyle = '#b030e0';
-    g.fillRect(0, 0, 64, 64);
-    g.fillStyle = '#f0b0ff';
+    // thin centre stripe + small chevrons on a transparent strip (subtle, not a carpet)
+    g.clearRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(255,200,60,0.55)';
+    g.fillRect(0, 28, 64, 8);
+    g.fillStyle = 'rgba(255,225,120,0.95)';
     g.beginPath();
-    g.moveTo(14, 8);
-    g.lineTo(44, 32);
-    g.lineTo(14, 56);
-    g.lineTo(26, 56);
-    g.lineTo(56, 32);
-    g.lineTo(26, 8);
+    g.moveTo(20, 14);
+    g.lineTo(40, 32);
+    g.lineTo(20, 50);
+    g.lineTo(28, 50);
+    g.lineTo(48, 32);
+    g.lineTo(28, 14);
     g.closePath();
     g.fill();
     this.tex = new THREE.CanvasTexture(c);
     this.tex.wrapS = THREE.RepeatWrapping;
-    this.material = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, opacity: 0.6, depthWrite: false, fog: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    this.material = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, opacity: 0.8, depthWrite: false, fog: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   }
 
   set(points: { x: number; z: number }[]): void {
@@ -171,7 +173,7 @@ export class RouteLine {
     const uv: number[] = [];
     const idx: number[] = [];
     let along = 0;
-    const W = 0.9;
+    const W = 0.42;
     for (let i = 0; i < points.length - 1; i++) {
       const a = points[i];
       const b = points[i + 1];
@@ -181,7 +183,7 @@ export class RouteLine {
       const nz = (b.x - a.x) / len;
       const base = pos.length / 3;
       pos.push(a.x + nx * W, 0.1, a.z + nz * W, a.x - nx * W, 0.1, a.z - nz * W, b.x + nx * W, 0.1, b.z + nz * W, b.x - nx * W, 0.1, b.z - nz * W);
-      uv.push(along / 2, 1, along / 2, 0, (along + len) / 2, 1, (along + len) / 2, 0);
+      uv.push(along / 1.4, 1, along / 1.4, 0, (along + len) / 1.4, 1, (along + len) / 1.4, 0);
       idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
       along += len;
     }

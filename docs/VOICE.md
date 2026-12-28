@@ -10,33 +10,34 @@
   - `src/data/voice/manifest.json` lists every file and its length.
 - If a line has no file, the game falls back to the browser's own Hindi text-to-speech, and failing that, shows the subtitle only.
 
-## English track (Indian accent)
-English lines are generated with Piper `en_US-l2arctic-medium`, using its **Hindi-speaking** speakers: RRBI (Arjun, narrator, caller), ASI (Hamza, stranger, chaiwala), SVBI (Maa), TNI (TV anchor, women passers-by). Licence: CC BY-NC 4.0, so non-commercial and prototype only.
+## Current voices: Kokoro-82M (Apache-2.0)
+Both tracks are generated offline with **Kokoro-82M** (`hexgrad/Kokoro-82M`), which sounds far more natural than the old Piper voices and is **Apache-2.0**, so it is allowed in a commercial release. Kokoro has four Hindi voices; each character gets one plus its own pace and pitch:
 
-## Current Hindi voices: PROTOTYPE ONLY
-Generated offline with **Piper** neural TTS (Hindi models from `rhasspy/piper-voices`):
-
-| Character | Model | Treatment |
+| Character | Voice | Treatment |
 |---|---|---|
-| Arjun | rohan (male) | natural |
-| Arjun (thinking) | rohan | slower, softer |
-| Hamza | pratham (male) | faster, slightly higher |
-| Maa (Anita) | priyamvada (female) | slightly slower and lower |
-| TV anchor | priyamvada | faster |
-| Stranger | pratham | slower, deeper |
-| Unknown caller | pratham | much slower and deeper |
-| Narrator (V.O.) | pratham | slow, deep |
-| Chaiwala / passers-by | rohan / pratham / priyamvada | varied |
+| Arjun | hm_omega (male) | natural |
+| Arjun (thinking) | hm_omega | slower, softer |
+| Hamza | hm_psi (male) | faster, slightly higher |
+| Maa (Anita) | hf_alpha (female) | slower, slightly lower |
+| TV anchor / women passers-by | hf_beta (female) | faster |
+| Stranger | hm_omega | slow, deep |
+| Unknown caller | hm_psi | very slow, deep |
+| Chaiwala / snatcher / passers-by | hm_psi / hm_omega | varied |
+| Aunty | hf_alpha | fast, higher |
+| Narrator (V.O.) | hm_omega | slow, deep |
 
-**⚠ Licence:** the pratham and priyamvada models are trained on CC BY-NC-SA 4.0 data, and rohan on IIT Madras IndicTTS data (research/non-commercial licence). **These voices may not be used in a commercial release.** Replace them before selling or publishing the game.
+The English track uses the same Indian voices reading the English lines. Stage directions in brackets are not spoken.
+
+Still synthetic: for film-quality acting, record real voice actors (or use a paid service such as ElevenLabs) and drop the files in with the same `<lineId>.mp3` names.
 
 ## Regenerating
 ```bash
-pip install piper-tts                # once, also needs ffmpeg
-npm run voice:export                 # collect lines -> tools/voice/lines.json
-python3 tools/voice/generate.py --models /path/to/piper-models
+npm run voice:export                                   # collect lines -> tools/voice/lines.json
+pip install "kokoro>=0.9.4" soundfile "misaki[en]"     # Python 3.10-3.12, also needs ffmpeg
+HF_HUB_DISABLE_XET=1 python3 tools/voice/generate-kokoro.py          # only new/changed lines
+HF_HUB_DISABLE_XET=1 python3 tools/voice/generate-kokoro.py --force  # everything
 ```
-The models folder needs `pratham.onnx`, `priyamvada.onnx`, `rohan.onnx` and `l2arctic.onnx`, each with its `.onnx.json`. Only new or changed lines are generated. Casting (voice, speed, pitch) is the `CAST` table in `tools/voice/generate.py`.
+Casting (voice, speed, pitch) is the `CAST` table in `tools/voice/generate-kokoro.py`. The old Piper script (`tools/voice/generate.py`) is kept for reference; its voices were non-commercial.
 
 ## Upgrading to production voices
 Same file layout, so the game code doesn't change. Only the generator does.

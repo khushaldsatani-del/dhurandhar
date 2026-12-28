@@ -22,11 +22,11 @@ import { M01 } from '@/data/dialogue/v1/m01';
 type Phase = 'ride' | 'chase' | 'caught' | 'late' | 'arrived' | 'failed';
 
 /**
- * Scene 1.3b — the ride to the office, as a GTA-style mission:
- *   • beat the clock to the office (Bhalla is waiting)
- *   • don't wreck the bike (crashes do damage)
+ * Scene 1.3b — the ride to the office:
+ *   • get to the office before Bhalla (late is a story consequence, never a game over)
+ *   • crashes damage the bike; a wreck respawns you at the last auto-checkpoint
  *   • a chain-snatcher strikes on the Main Road: chase him down and ram him off his scooter
- * Fail → "MISSION FAILED" → retry from the last checkpoint.
+ *     (if he gets away the story simply goes on)
  */
 export class M01Ride extends Scene3D {
   private city!: City;
@@ -37,7 +37,9 @@ export class M01Ride extends Scene3D {
   private ring!: THREE.Mesh;
   private snatcher: Snatcher | null = null;
   private phase: Phase = 'ride';
-  private timeLeft = 150;
+  private timeLeft = 210;
+  private late = false;
+  private cpTimer = 0;
   private farFor = 0;
   private called = false;
   private callActive = false;
@@ -90,7 +92,8 @@ export class M01Ride extends Scene3D {
       await this.ui.cine.toBlack(0, 900);
     });
     this.ui.hud.setObjective('Reach the office before Bhalla does (follow the GPS)');
-    this.ui.hud.toast('Late again. Bhalla walks in at 10:00 sharp. Crashes damage the bike.', 3500);
+    this.ui.hud.toast('Bhalla walks in at 10:00 sharp. Follow the yellow GPS line. M opens the map.', 3500);
+    this.saveCheckpoint();
   }
 
   private yell(lines: Line[], force = false): void {
@@ -127,18 +130,15 @@ export class M01Ride extends Scene3D {
     this.cp = { x: b.x, z: b.z, yaw: b.yaw, health: Math.max(0.5, this.drive.health) };
   }
 
-  private async fail(reason: string, fromCheckpoint: boolean): Promise<void> {
+  /** Wrecked bike: short fade and respawn at the last checkpoint (no restart from scratch). */
+  private async fail(reason: string): Promise<void> {
     if (this.phase === 'failed') return;
     const was = this.phase;
     this.phase = 'failed';
     Radio.duck(true);
     await this.lock(async () => {
-      await showMissionResult('fail', 'MISSION FAILED', reason);
-      if (!fromCheckpoint) {
-        await Engine.goTo('M01Ride');
-        return;
-      }
-      // Retry the chase from where it started
+      this.ui.hud.toast(reason, 1800);
+      await this.ui.cine.toBlack(1, 500);
       const b = this.drive.phys;
       const c = this.cp;
       b.x = c.x;
@@ -146,13 +146,30 @@ export class M01Ride extends Scene3D {
       b.yaw = c.yaw;
       b.v = 0;
       b.stunned = 0;
-      this.drive.health = c.health;
-      this.snatcher?.reset(c.x + 30, 367.5, -Math.PI / 2, 0);
+      this.drive.health = Math.max(0.6, c.health);
+      if (was === 'chase') this.snatcher?.reset(c.x + 30, 367.5, -Math.PI / 2, 0);
       this.farFor = 0;
       this.phase = was === 'chase' ? 'chase' : 'ride';
+      this.drive.update(0.016, false);
+      await this.ui.cine.toBlack(0, 500);
       Radio.duck(false);
-      this.ui.hud.toast('Checkpoint', 1200);
+      this.ui.hud.toast('Back on the road (checkpoint)', 1400);
     });
+  }
+
+  /** Snatcher outran us: no game over, he just gets away and the day goes on. */
+  private async escaped(): Promise<void> {
+    this.phase = 'caught';
+    this.snatcher?.dispose(this.city.group);
+    this.snatcher = null;
+    this.ui.minimap.blips = [];
+    GameState.setFlag('v1_m01_snatcher_escaped', true);
+    this.ui.hud.toast('He vanished into the market lanes. The aunty will have to file a report.', 3200);
+    await wait(1500);
+    this.phase = 'ride';
+    this.saveCheckpoint();
+    this.gps.set(PLACES.parking.x, PLACES.parking.z, 'N9');
+    this.ui.hud.setObjective('Get to the office');
   }
 
   private startChase(): void {
@@ -214,9 +231,18 @@ export class M01Ride extends Scene3D {
     // Mission rules
     if (playing && this.canAct()) {
       if (this.phase === 'ride') this.timeLeft -= dt;
-      this.ui.hud.mission(this.phase === 'chase' ? null : this.timeLeft, this.drive.health);
-      if (this.drive.health <= 0) void this.fail('Your bike is wrecked.', this.phase === 'chase');
-      else if (this.timeLeft <= 0) void this.fail("You're late. Bhalla docked a day's salary and wrote your name in the diary. Again.", false);
+      this.ui.hud.mission(this.phase === 'chase' || this.late ? null : Math.max(0, this.timeLeft), this.drive.health);
+      if (this.drive.health <= 0) void this.fail('Bike wrecked. Respawning…');
+      else if (this.timeLeft <= 0 && !this.late) {
+        this.late = true;
+        this.ui.hud.toast("10:00. Bhalla's in. You're officially late — no rush now, just get there.", 3500);
+      }
+      // auto-checkpoint every 15 s while riding cleanly
+      this.cpTimer += dt;
+      if (this.phase === 'ride' && this.cpTimer > 15 && this.drive.health > 0.3 && Math.abs(b.v) > 2) {
+        this.cpTimer = 0;
+        this.saveCheckpoint();
+      }
     }
 
     // Story beats
@@ -229,10 +255,10 @@ export class M01Ride extends Scene3D {
       this.ui.minimap.blips = [{ x: s.x, z: s.z, color: '#ff3030' }];
       const d = Math.hypot(s.x - b.x, s.z - b.z);
       this.ui.hud.setObjective(`Catch the chain-snatcher! Ram him off his scooter.\nDistance: ${Math.round(d)} m`, true);
-      if (d < 2.6 && Math.abs(b.v) > 3) void this.caught();
+      if (d < 3.2 && Math.abs(b.v) > 2) void this.caught();
       else if (d < 25 && Math.random() < dt * 0.25) this.yell(M01.snatchClose);
-      this.farFor = d > 110 ? this.farFor + dt : 0;
-      if (this.farFor > 5) void this.fail('The snatcher got away.', true);
+      this.farFor = d > 150 ? this.farFor + dt : 0;
+      if (this.farFor > 8) void this.escaped();
     } else if (this.phase === 'ride') {
       this.ui.minimap.blips = [{ x: PLACES.parking.x, z: PLACES.parking.z, color: '#ffd23c' }];
     }
@@ -262,8 +288,11 @@ export class M01Ride extends Scene3D {
         return Math.abs(this.drive.phys.v) < 0.2;
       });
       const secs = Math.max(0, Math.round(this.timeLeft));
-      await showMissionResult('pass', 'ON TIME', `With ${secs} seconds to spare. Bike condition: ${Math.round(this.drive.health * 100)}%.`);
+      const caught = GameState.hasFlag('v1_m01_caught_snatcher');
+      if (this.late) await showMissionResult('pass', 'MADE IT (LATE)', `Bhalla saw you walk in. Bike condition: ${Math.round(this.drive.health * 100)}%.`);
+      else await showMissionResult('pass', 'ON TIME', `With ${secs} seconds to spare.${caught ? ' And a snatcher off the streets.' : ''} Bike condition: ${Math.round(this.drive.health * 100)}%.`);
       GameState.setFlag('v1_m01_ride_time_left', secs);
+      GameState.setFlag('v1_m01_late', this.late);
       await Engine.goTo('M01Office');
     });
   }
